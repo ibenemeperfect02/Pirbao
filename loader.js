@@ -1,5 +1,5 @@
 // ==================== PIRBAO - loader.js ====================
-var VERSION_APP = "1";
+var VERSION_APP = "2";
 
 var FICHIERS_HTML = [
   "aac_style.html",
@@ -23,6 +23,12 @@ var FICHIERS_SCRIPTS = [
   "aaf_script_messages_carte.html",
   "aai_script_parrainage.html"
 ];
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("sw.js").catch(function() {});
+  });
+}
 
 function chargerScriptExterne(src) {
   return new Promise(function(resolve, reject) {
@@ -48,6 +54,8 @@ function copieScript(ancien) {
 }
 
 function injecter(texte) {
+  // Dans l'app, la connexion, la langue et les badges restent mémorisés même après fermeture
+  texte = texte.replace(/sessionStorage/g, "localStorage");
   var conteneur = document.createElement("div");
   conteneur.innerHTML = texte;
   var noeuds = Array.prototype.slice.call(conteneur.childNodes);
