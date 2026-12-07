@@ -1,0 +1,99 @@
+<style>
+.etapes-progression {
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 20px 24px;
+background: #fff;
+}
+.etape-cercle {
+width: 30px; height: 30px;
+border-radius: 50%;
+background: #f0f0f0;
+color: #999;
+display: flex; align-items: center; justify-content: center;
+font-size: 13px; font-weight: 700;
+transition: background 0.3s ease, color 0.3s ease;
+flex-shrink: 0;
+}
+.etape-cercle.actif { background: #f5a623; color: #fff; }
+.etape-cercle.complete { background: #f5a623; color: #fff; }
+.etape-ligne {
+flex: 1; height: 2px; background: #f0f0f0; margin: 0 4px;
+transition: background 0.3s ease;
+}
+.etape-ligne.complete { background: #f5a623; }
+
+.etape-contenu { display: none; padding: 20px; padding-bottom: 90px; }
+.etape-contenu.actif { display: block; animation: fadeSlideUp 0.3s ease; }
+.etape-titre { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+.etape-sous-titre { font-size: 13.5px; color: #999; margin-bottom: 20px; }
+
+.zone-upload {
+display: flex; flex-direction: column; align-items: center; justify-content: center;
+gap: 10px; border: 2px dashed #e5e5e5; border-radius: 16px;
+padding: 40px 20px; color: #999; font-size: 14px; font-weight: 600;
+cursor: pointer; transition: border-color 0.2s ease;
+}
+.zone-upload:active { border-color: #f5a623; }
+.zone-upload svg { width: 30px; height: 30px; }
+
+.champ-photos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.champ-photos img {
+width: 72px; height: 72px; object-fit: cover; border-radius: 10px;
+animation: popIn 0.25s ease;
+}
+@keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+#vue-publication label {
+font-size: 13px; font-weight: 600; color: #555;
+display: block; margin: 14px 0 5px;
+}
+#vue-publication input[type="text"],
+#vue-publication input[type="number"],
+#vue-publication input[type="tel"],
+#vue-publication select,
+#vue-publication textarea {
+width: 100%; padding: 12px 14px; border: 1.5px solid #eee; border-radius: 10px;
+font-size: 14px; background: #fff; font-family: inherit;
+}
+#vue-publication textarea { min-height: 90px; }
+
+.checkbox-groupe { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; color: #333; }
+.checkbox-item input { width: auto; }
+
+.toggle-row {
+display: flex; align-items: center; justify-content: space-between;
+padding: 14px 0; font-size: 14px; font-weight: 600;
+}
+.switch { position: relative; display: inline-block; width: 46px; height: 26px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider-switch {
+position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+background-color: #e5e5e5; border-radius: 26px; transition: 0.3s;
+}
+.slider-switch:before {
+position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+background-color: #fff; border-radius: 50%; transition: 0.3s;
+}
+.switch input:checked + .slider-switch { background-color: #f5a623; }
+.switch input:checked + .slider-switch:before { transform: translateX(20px); }
+
+.btn-continuer {
+position: fixed; bottom: 76px; left: 16px; right: 16px;
+background: #f5a623; color: #fff; border: none; padding: 15px; border-radius: 12px;
+font-size: 15px; font-weight: 700; transition: transform 0.15s ease; z-index: 60;
+}
+.btn-continuer:active { transform: scale(0.97); }
+
+.confirmation-box { text-align: center; padding: 60px 20px 30px; }
+.check-cercle {
+width: 70px; height: 70px; border-radius: 50%; background: #25D366;
+display: flex; align-items: center; justify-content: center;
+margin: 0 auto 20px; animation: popIn 0.4s cubic-bezier(.34,1.56,.64,1);
+}
+.check-cercle svg { width: 34px; height: 34px; }
+.confirmation-titre { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.confirmation-texte { font-size: 14px; color: #999; }
+</style>

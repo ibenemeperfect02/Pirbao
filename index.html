@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>PIRBAO</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    html, body { margin: 0; padding: 0; background: #f7f7f8; }
+    #ecran-demarrage {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fff;
+      z-index: 9999; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-family: -apple-system, Roboto, Arial, sans-serif;
+      color: #999; font-weight: 600; text-align: center; padding: 20px;
+    }
+    #ecran-demarrage img { width: 150px; height: auto; margin-bottom: 20px; }
+    #spinner-demarrage {
+      width: 30px; height: 30px; border: 3px solid #eee; border-top-color: #f5a623;
+      border-radius: 50%; animation: tournerDemarrage 0.7s linear infinite;
+    }
+    @keyframes tournerDemarrage { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="ecran-demarrage">
+    <img src="https://lh3.googleusercontent.com/d/1FxBHVMZ8aYTrwYF4fkgWz4fdT1dFI1YH" alt="PIRBAO">
+    <div id="spinner-demarrage"></div>
+    <div id="message-demarrage"></div>
+  </div>
+
+  <div class="bottom-nav" id="bottom-nav" style="display:none;">
+    <button class="nav-item active" data-nav="accueil" onclick="allerAccueil()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="nav_accueil">Accueil</span>
+    </button>
+    <button class="nav-item" data-nav="recherche" onclick="allerRecherche()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span data-i18n="nav_recherche">Recherche</span>
+    </button>
+    <button class="nav-item fab-item" onclick="ouvrirPublication()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:block;margin:auto;"><line x1="12" y1="6" x2="12" y2="18"/><line x1="6" y1="12" x2="18" y2="12"/></svg>
+    </button>
+    <button class="nav-item" data-nav="favoris" onclick="allerFavorisReel()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      <span data-i18n="nav_favoris">Favoris</span>
+    </button>
+    <button class="nav-item" data-nav="profil" onclick="allerProfil()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span data-i18n="nav_profil">Profil</span>
+    </button>
+  </div>
+
+  <script src="loader.js"></script>
+</body>
+</html>

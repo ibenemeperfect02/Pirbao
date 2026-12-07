@@ -1,0 +1,168 @@
+<style>
+.profil-entete {
+background: #fff; padding: 20px 16px; display: flex; align-items: center; gap: 14px;
+}
+.profil-avatar-clickable {
+position: relative; width: 60px; height: 60px; flex-shrink: 0; cursor: pointer;
+}
+.profil-avatar {
+width: 60px; height: 60px; border-radius: 50%; background: #f5a623;
+color: #fff; font-size: 24px; font-weight: 900;
+display: flex; align-items: center; justify-content: center;
+}
+.profil-avatar-photo {
+width: 60px; height: 60px; border-radius: 50%; object-fit: cover;
+}
+.profil-avatar-edit-icone {
+position: absolute; bottom: -2px; right: -2px; width: 22px; height: 22px;
+background: #f5a623; border: 2px solid #fff; border-radius: 50%;
+display: flex; align-items: center; justify-content: center;
+}
+.profil-avatar-edit-icone svg { width: 11px; height: 11px; }
+
+.profil-infos-nom { flex: 1; min-width: 0; }
+.profil-nom { font-size: 17px; font-weight: 900; }
+.profil-tel { font-size: 13px; color: #999; font-weight: 600; margin-top: 2px; }
+
+.profil-menu { padding: 8px 0; background: #fff; margin-top: 8px; }
+.profil-item {
+width: 100%; background: none; border: none; padding: 14px 16px;
+display: flex; align-items: center; gap: 14px; font-size: 14.5px; font-weight: 700;
+color: #1a1a1a; border-bottom: 1px solid #f5f5f5; text-align: left;
+}
+.profil-item svg { width: 20px; height: 20px; color: #666; flex-shrink: 0; display: block; }
+.profil-item > span:first-child {
+width: 20px; height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+.profil-item > span:nth-child(2) { flex: 1; text-align: left; }
+.chevron-profil { width: 18px !important; height: 18px !important; color: #ccc !important; }
+.profil-item-nouveau { background: #fff8ec; }
+.badge-nouveau {
+background: #f5a623; color: #fff; font-size: 10.5px; font-weight: 800;
+padding: 3px 8px; border-radius: 8px; margin-right: 6px; flex: none !important;
+}
+
+.profil-deconnexion {
+width: calc(100% - 32px); margin: 16px; background: none; border: 1.5px solid #fdd;
+color: #d32f2f; padding: 14px; border-radius: 12px; font-size: 14.5px; font-weight: 800;
+display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.profil-deconnexion svg { width: 18px; height: 18px; }
+
+.toggle-connexion {
+display: flex; background: #f0f0f0; border-radius: 12px; padding: 4px; margin-bottom: 20px;
+}
+.toggle-btn {
+flex: 1; padding: 10px; border: none; background: none; border-radius: 9px;
+font-size: 13.5px; font-weight: 800; color: #999;
+}
+.toggle-btn.actif { background: #fff; color: #1a1a1a; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+.recherche-body label { font-size: 13px; font-weight: 800; color: #555; display: block; margin: 14px 0 6px; }
+.recherche-body input[type="text"], .recherche-body input[type="tel"], .recherche-body input[type="password"] {
+width: 100%; padding: 13px 14px; border: 1.5px solid #eee; border-radius: 10px;
+font-size: 14px; font-weight: 600; background: #fff;
+}
+
+.photo-profil-select {
+width: 80px; height: 80px; border-radius: 50%; background: #f5f5f5;
+border: 1.5px dashed #ccc; display: flex; align-items: center; justify-content: center;
+margin: 0 auto 6px; cursor: pointer; overflow: hidden;
+}
+.photo-profil-select img { width: 100%; height: 100%; object-fit: cover; }
+.photo-profil-select svg { width: 26px; height: 26px; color: #999; }
+</style>
+<style>
+.portefeuille-solde-bloc {
+background: #f5a623; border-radius: 18px; padding: 20px; margin-bottom: 16px; color: #fff;
+}
+.portefeuille-solde-bloc-clair { background: #fdf1dc; color: #1a1a1a; }
+.portefeuille-solde-bloc-vert { background: #fff; border: 1.5px solid #eee; color: #1a1a1a; }
+.portefeuille-solde-label { font-size: 12.5px; font-weight: 700; opacity: 0.85; }
+.portefeuille-solde-bloc-vert .portefeuille-solde-label { color: #999; opacity: 1; }
+.portefeuille-solde-montant { font-size: 26px; font-weight: 900; margin: 6px 0 8px; }
+.portefeuille-solde-bloc-vert .portefeuille-solde-montant { color: #2e9e4f; }
+.portefeuille-solde-explication { font-size: 12px; font-weight: 600; opacity: 0.9; line-height: 1.4; }
+
+.portefeuille-actions { display: flex; gap: 10px; margin-bottom: 20px; }
+.portefeuille-action-btn {
+flex: 1; background: #fff; border: 1.5px solid #eee; border-radius: 14px; padding: 16px 10px;
+display: flex; flex-direction: column; align-items: center; gap: 8px;
+font-size: 12.5px; font-weight: 800; color: #1a1a1a;
+}
+.portefeuille-action-btn svg { width: 20px; height: 20px; color: #f5a623; }
+
+.portefeuille-comment { background: #fff; border: 1.5px solid #f0f0f0; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+.portefeuille-comment-titre { font-size: 14px; font-weight: 800; margin-bottom: 12px; }
+.portefeuille-comment-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; font-size: 12.5px; font-weight: 600; color: #555; line-height: 1.4; }
+.portefeuille-comment-item:last-child { margin-bottom: 0; }
+.portefeuille-comment-icone { flex-shrink: 0; font-size: 15px; }
+
+.portefeuille-historique { margin-top: 8px; }
+.portefeuille-mvt-item {
+display: flex; justify-content: space-between; align-items: center;
+padding: 12px 0; border-bottom: 1px solid #f5f5f5;
+}
+.portefeuille-mvt-desc { font-size: 13px; font-weight: 700; }
+.portefeuille-mvt-date { font-size: 11px; color: #999; font-weight: 600; margin-top: 2px; }
+.portefeuille-mvt-montant { font-size: 14px; font-weight: 900; }
+.portefeuille-mvt-positif { color: #2e9e4f; }
+.portefeuille-mvt-negatif { color: #d32f2f; }
+
+.champ-note { font-size: 11.5px; color: #999; font-weight: 600; margin-top: 6px; }
+
+.recherche-body select, .recherche-body textarea {
+width: 100%; padding: 13px 14px; border: 1.5px solid #eee; border-radius: 10px;
+font-size: 14px; font-weight: 600; background: #fff; font-family: inherit;
+}
+
+.recharge-montants-rapides { display: flex; gap: 8px; }
+.recharge-montant-btn {
+flex: 1; padding: 12px 4px; border: 1.5px solid #eee; border-radius: 10px;
+background: #fff; font-size: 13px; font-weight: 800; color: #1a1a1a;
+}
+.recharge-montant-btn.actif { background: #f5a623; border-color: #f5a623; color: #fff; }
+
+.recharge-methode-liste { display: flex; flex-direction: column; gap: 8px; }
+.recharge-methode-item {
+display: flex; align-items: center; gap: 10px; padding: 13px 14px;
+border: 1.5px solid #eee; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+}
+.recharge-methode-item.actif { border-color: #f5a623; }
+.recharge-methode-icone { font-size: 16px; }
+.recharge-methode-item > span:nth-child(2) { flex: 1; }
+.recharge-methode-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #ddd; flex-shrink: 0; }
+.recharge-methode-radio.actif { border-color: #f5a623; background: radial-gradient(#f5a623 0%, #f5a623 40%, transparent 45%); }
+
+.signaler-bandeau {
+background: #fff4e0; border-radius: 12px; padding: 14px; display: flex; gap: 10px;
+align-items: flex-start; font-size: 12.5px; font-weight: 600; color: #7a5a15; margin-bottom: 6px;
+}
+.signaler-bandeau-icone { font-size: 16px; flex-shrink: 0; }
+
+.signaler-upload-zone {
+border: 1.5px dashed #ccc; border-radius: 12px; padding: 24px; text-align: center;
+background: #fafafa; cursor: pointer;
+}
+.signaler-upload-zone img { max-width: 100%; max-height: 140px; border-radius: 8px; }
+#signaler-upload-placeholder svg { width: 26px; height: 26px; color: #999; margin-bottom: 6px; }
+#signaler-upload-placeholder span { display: block; font-size: 12.5px; font-weight: 700; color: #999; }
+
+.notif-item { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #f5f5f5; }
+.notif-icone { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+.notif-icone-succes { background: #e5f6ea; }
+.notif-icone-info { background: #e5f0f9; }
+.notif-contenu { flex: 1; min-width: 0; }
+.notif-titre-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.notif-titre { font-size: 13.5px; font-weight: 800; }
+.notif-heure { font-size: 11px; color: #999; font-weight: 600; flex-shrink: 0; }
+.notif-message { font-size: 12.5px; color: #666; font-weight: 600; margin-top: 3px; line-height: 1.4; }
+.notif-bloc-orange {
+background: #fff4e0; border-radius: 12px; padding: 12px 14px; margin-top: 10px;
+}
+.notif-bloc-orange-numero { font-size: 14px; font-weight: 900; color: #1a1a1a; margin-bottom: 10px; }
+.notif-bloc-orange-btn {
+background: #f5a623; color: #fff; border: none; border-radius: 10px;
+padding: 10px 14px; font-size: 12.5px; font-weight: 800; width: 100%;
+}
+</style>

@@ -1,0 +1,54 @@
+
+<div class="overlay" id="overlay-contact">
+<div class="modale">
+<button class="btn-fermer" onclick="fermerModale('overlay-contact')">&times;</button>
+<h2 data-i18n="modale_contact_titre">Obtenir le contact</h2>
+<p style="font-size:13.5px; color:#666;" data-i18n="modale_contact_texte">Un frais de mise en relation est demandé pour voir le contact du vendeur.</p>
+<label data-i18n="label_ton_nom">Ton nom (nom du compte Wave utilisé pour la transaction)</label>
+<input type="text" id="c-nom" placeholder="Nom complet">
+<label data-i18n="label_ton_telephone">Ton téléphone</label>
+<input type="tel" id="c-telephone" placeholder="07XXXXXXXX">
+<div id="contact-etape-1">
+<button class="btn-principal" onclick="demarrerDemandeContact()" data-i18n="modale_contact_continuer">Continuer</button>
+</div>
+<div id="contact-etape-2" style="display:none;">
+<div class="wave-box">
+<div data-i18n="wave_envoie_exactement">Envoie exactement</div>
+<div class="wave-numero" id="montant-affiche"></div>
+<div data-i18n="wave_au_numero">au numéro Wave</div>
+<div class="wave-numero" id="numero-wave-affiche"></div>
+</div>
+<button class="btn-secondaire" onclick="verifierMonPaiement()" id="btn-verifier" data-i18n="btn_jai_paye">J'ai payé, vérifier</button>
+<div id="verif-message"></div>
+</div>
+<div id="contact-etape-3" style="display:none;">
+<div class="wave-box" style="background:#f0fdf4; border-color:#25D366;">
+<div style="font-weight:700; margin-bottom:10px;" data-i18n="contact_debloque">Contact débloqué !</div>
+<a id="lien-whatsapp-final" href="#" style="text-decoration:none;">
+<button class="btn-whatsapp" style="width:100%; margin-bottom:8px;">
+<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.28-1.38a9.9 9.9 0 0 0 4.76 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 0"/></svg>
+WhatsApp
+</button>
+</a>
+<a id="lien-appel-final" href="#" style="text-decoration:none;">
+<button class="btn-appeler" style="width:100%;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.81.3 1.6.54 2.36a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.72-1.11a2 2 0 0 1 2.11-.45c.76.24 1.55.42 2.36.54A2 2 0 0 1 22 16.92z"/></svg>
+Appeler
+</button>
+</a>
+</div>
+</div>
+</div>
+</div>
+
+
+<div class="overlay" id="overlay-bientot">
+<div class="modale">
+<button class="btn-fermer" onclick="fermerModale('overlay-bientot')">&times;</button>
+<div style="text-align:center; padding:40px 20px; color:#999;">
+<div style="font-size:40px; margin-bottom:12px;">🚧</div>
+<div style="font-size:17px; font-weight:700; margin-bottom:6px; color:#333;" id="bientot-titre"></div>
+<div data-i18n="bientot_texte">Cette fonctionnalité arrive bientôt.</div>
+</div>
+</div>
+</div>

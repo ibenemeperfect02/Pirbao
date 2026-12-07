@@ -1,0 +1,201 @@
+<script>
+var donneesParrainageChargees = null;
+var vueParrainagePrecedente = 'vue-parrainage-accueil';
+
+function allerParrainageAccueil() {
+if (!utilisateurConnecte) { changerVue('vue-connexion'); return; }
+changerVue('vue-parrainage-accueil');
+document.getElementById('parrainage-hero-montant').innerText = getPrix_client() + ' FCFA';
+}
+
+function getPrix_client() {
+return (donneesParrainageChargees && donneesParrainageChargees.montantParParrainage) ? donneesParrainageChargees.montantParParrainage : 500;
+}
+
+function ouvrirParrainage() {
+try { sessionStorage.setItem('pirbao_parrainage_vu', '1'); } catch (e) {}
+var badge = document.getElementById('badge-parrainage-nouveau');
+if (badge) badge.style.display = 'none';
+allerParrainageAccueil();
+chargerDonneesParrainage();
+}
+
+function chargerDonneesParrainage() {
+if (!utilisateurConnecte) return;
+google.script.run.withSuccessHandler(function(res) {
+donneesParrainageChargees = res;
+if (res && document.getElementById('parrainage-hero-montant')) {
+document.getElementById('parrainage-hero-montant').innerText = res.montantParParrainage + ' FCFA';
+}
+}).getDonneesParrainage(utilisateurConnecte.tel);
+}
+
+function allerTableauDeBordParrainage() {
+changerVue('vue-parrainage-dashboard');
+document.getElementById('parrainage-filleuls-liste').innerHTML = '<div class="loader-full"><div class="spinner"></div>' + traduire('chargement') + '</div>';
+google.script.run.withSuccessHandler(function(res) {
+donneesParrainageChargees = res;
+afficherTableauDeBordParrainage(res);
+}).getDonneesParrainage(utilisateurConnecte.tel);
+}
+
+function afficherTableauDeBordParrainage(res) {
+if (!res) return;
+document.getElementById('dashboard-solde-montant').innerText = Number(res.soldeTotal).toLocaleString() + ' FCFA';
+document.getElementById('stat-filleuls').innerText = res.nbFilleuls;
+document.getElementById('stat-annonces').innerText = res.nbAnnoncesCreesParFilleuls;
+document.getElementById('stat-contacts').innerText = res.nbContactsRecus;
+
+var conteneur = document.getElementById('parrainage-filleuls-liste');
+var recents = res.filleuls.slice(0, 4);
+if (recents.length === 0) {
+conteneur.innerHTML = '<div class="vide-etat">' + traduire('parrainage_aucun_filleul') + '</div>';
+return;
+}
+conteneur.innerHTML = genererHtmlFilleuls(recents);
+}
+
+function genererHtmlFilleuls(liste) {
+var html = '';
+liste.forEach(function(f) {
+var initiale = (f.nom || '?').charAt(0).toUpperCase();
+var statutTexte = '';
+var gainHtml = '';
+if (f.statut === 'credite') {
+statutTexte = traduire('parrainage_annonce_creee');
+gainHtml = '<span class="parrainage-filleul-gain credite">+' + getPrix_client() + ' FCFA</span>';
+} else if (f.statut === 'en_attente_contact') {
+statutTexte = traduire('parrainage_en_attente_contact');
+gainHtml = '<span class="parrainage-filleul-gain attente">0 FCFA</span>';
+} else {
+statutTexte = traduire('parrainage_aucune_annonce');
+gainHtml = '<span class="parrainage-filleul-gain attente">0 FCFA</span>';
+}
+html += '<div class="parrainage-filleul-item">';
+html += '<div class="parrainage-filleul-avatar">' + initiale + '</div>';
+html += '<div class="parrainage-filleul-infos">';
+html += '<div class="parrainage-filleul-nom">' + f.nom + '</div>';
+html += '<div class="parrainage-filleul-statut">' + statutTexte + '</div>';
+html += '</div>';
+html += gainHtml;
+html += '</div>';
+});
+return html;
+}
+
+function allerTousLesFilleuls() {
+changerVue('vue-parrainage-tous-filleuls');
+var conteneur = document.getElementById('parrainage-tous-filleuls-liste');
+if (donneesParrainageChargees && donneesParrainageChargees.filleuls) {
+if (donneesParrainageChargees.filleuls.length === 0) {
+conteneur.innerHTML = '<div class="vide-etat">' + traduire('parrainage_aucun_filleul') + '</div>';
+} else {
+conteneur.innerHTML = genererHtmlFilleuls(donneesParrainageChargees.filleuls);
+}
+} else {
+conteneur.innerHTML = '<div class="loader-full"><div class="spinner"></div>' + traduire('chargement') + '</div>';
+google.script.run.withSuccessHandler(function(res) {
+donneesParrainageChargees = res;
+conteneur.innerHTML = (res.filleuls.length === 0)
+? '<div class="vide-etat">' + traduire('parrainage_aucun_filleul') + '</div>'
+: genererHtmlFilleuls(res.filleuls);
+}).getDonneesParrainage(utilisateurConnecte.tel);
+}
+}
+
+function allerInviterAmi() {
+changerVue('vue-parrainage-inviter');
+var code = (donneesParrainageChargees && donneesParrainageChargees.codeParrainage) ? donneesParrainageChargees.codeParrainage : '';
+var lien = 'https://pirbao.ci/ref/' + (code || '');
+document.getElementById('parrainage-lien-texte').innerText = lien;
+if (!donneesParrainageChargees) {
+google.script.run.withSuccessHandler(function(res) {
+donneesParrainageChargees = res;
+if (res) {
+document.getElementById('parrainage-lien-texte').innerText = 'https://pirbao.ci/ref/' + res.codeParrainage;
+}
+}).getDonneesParrainage(utilisateurConnecte.tel);
+}
+}
+
+function copierLienParrainage() {
+var lien = document.getElementById('parrainage-lien-texte').innerText;
+if (navigator.clipboard) {
+navigator.clipboard.writeText(lien).then(function() {
+alert(traduire('parrainage_lien_copie'));
+});
+} else {
+alert(lien);
+}
+}
+
+function partagerParrainageVia(canal) {
+var lien = document.getElementById('parrainage-lien-texte').innerText;
+var texte = traduire('parrainage_message_partage') + ' ' + lien;
+var urls = {
+whatsapp: 'https://wa.me/?text=' + encodeURIComponent(texte),
+facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(lien),
+telegram: 'https://t.me/share/url?url=' + encodeURIComponent(lien) + '&text=' + encodeURIComponent(traduire('parrainage_message_partage')),
+sms: 'sms:?body=' + encodeURIComponent(texte)
+};
+if (urls[canal]) {
+window.open(urls[canal], '_blank');
+} else if (navigator.share) {
+navigator.share({ title: 'PIRBAO', text: texte, url: lien });
+} else {
+copierLienParrainage();
+}
+}
+
+function allerMesGainsParrainage() {
+changerVue('vue-parrainage-gains');
+var conteneur = document.getElementById('parrainage-gains-liste');
+conteneur.innerHTML = '<div class="loader-full"><div class="spinner"></div>' + traduire('chargement') + '</div>';
+
+function afficherGains(res) {
+donneesParrainageChargees = res;
+document.getElementById('gains-total-montant').innerText = Number(res.soldeTotal).toLocaleString() + ' FCFA';
+if (!res.historique || res.historique.length === 0) {
+conteneur.innerHTML = '<div class="vide-etat">' + traduire('parrainage_aucun_gain') + '</div>';
+return;
+}
+var html = '';
+res.historique.forEach(function(g) {
+var dateAffichee = '';
+try { dateAffichee = new Date(g.date).toLocaleDateString(); } catch (e) {}
+html += '<div class="parrainage-gain-item" onclick="ouvrirDetailGain(\'' + g.id + '\')">';
+html += '<div>';
+html += '<div class="parrainage-gain-item-date">' + dateAffichee + '</div>';
+html += '<div class="parrainage-gain-item-nom">' + g.nomFilleul + ' - ' + traduire('parrainage_contact_recu') + '</div>';
+html += '</div>';
+html += '<div class="parrainage-gain-item-montant">+' + Number(g.montant).toLocaleString() + ' FCFA</div>';
+html += '</div>';
+});
+conteneur.innerHTML = html;
+}
+
+if (donneesParrainageChargees && donneesParrainageChargees.historique) {
+afficherGains(donneesParrainageChargees);
+} else {
+google.script.run.withSuccessHandler(afficherGains).getDonneesParrainage(utilisateurConnecte.tel);
+}
+}
+
+function ouvrirDetailGain(gainId) {
+if (!donneesParrainageChargees || !donneesParrainageChargees.historique) return;
+var gain = donneesParrainageChargees.historique.filter(function(g) { return String(g.id) === String(gainId); })[0];
+if (!gain) return;
+document.getElementById('detail-gain-montant').innerText = Number(gain.montant).toLocaleString() + ' FCFA';
+document.getElementById('detail-gain-texte').innerHTML = traduire('parrainage_votre_filleul') + ' <strong>' + gain.nomFilleul + '</strong> ' + traduire('parrainage_a_recu_contact');
+changerVue('vue-parrainage-detail-gain');
+}
+
+function ouvrirReglesParrainage() {
+vueParrainagePrecedente = document.querySelector('.vue.actif') ? document.querySelector('.vue.actif').id : 'vue-parrainage-accueil';
+changerVue('vue-parrainage-regles');
+}
+
+function fermerReglesParrainage() {
+changerVue(vueParrainagePrecedente);
+}
+</script>

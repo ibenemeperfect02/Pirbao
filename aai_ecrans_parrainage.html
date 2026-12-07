@@ -1,0 +1,253 @@
+
+<div class="vue" id="vue-parrainage-accueil">
+<div class="header-simple">
+<button class="back-btn" onclick="allerProfil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_parrainage">Parrainage</div>
+<button class="icon-btn icon-btn-regles" onclick="ouvrirReglesParrainage()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+</button>
+</div>
+
+<div class="parrainage-hero">
+<div class="parrainage-hero-titre" data-i18n="parrainage_hero_titre">Parrainez et gagnez</div>
+<div class="parrainage-hero-montant" id="parrainage-hero-montant">500 FCFA</div>
+<div class="parrainage-hero-soustitre" data-i18n="parrainage_hero_soustitre">pour chaque filleul !</div>
+
+<img class="parrainage-hero-illustration-img" src="https://lh3.googleusercontent.com/d/1_hbby1WdV_hFhwVr8jt_sixuWmIJuWja" alt="Parrainage">
+</div>
+
+<div class="parrainage-etapes">
+<div class="parrainage-etape">
+<div class="parrainage-etape-icone">📱</div>
+<div class="parrainage-etape-texte" data-i18n="parrainage_etape1">Votre filleul crée au moins une annonce</div>
+</div>
+<div class="parrainage-etape">
+<div class="parrainage-etape-icone">💬</div>
+<div class="parrainage-etape-texte" data-i18n="parrainage_etape2">Au moins une personne le contacte</div>
+</div>
+<div class="parrainage-etape">
+<div class="parrainage-etape-icone">👛</div>
+<div class="parrainage-etape-texte" data-i18n-html="parrainage_etape3">Vous recevez <strong>500 FCFA</strong> sur votre solde Pirbao</div>
+</div>
+</div>
+
+<button class="btn-principal" style="width:calc(100% - 32px); margin:16px auto; display:block;" onclick="allerInviterAmi()" data-i18n="parrainage_inviter_maintenant">Inviter maintenant</button>
+
+<button class="btn-secondaire-lien" onclick="allerTableauDeBordParrainage()" data-i18n="parrainage_voir_tableau_bord">Voir mon tableau de bord</button>
+</div>
+
+
+<div class="vue" id="vue-parrainage-dashboard">
+<div class="header-simple">
+<button class="back-btn" onclick="allerParrainageAccueil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_parrainage">Parrainage</div>
+<button class="icon-btn icon-btn-regles" onclick="ouvrirReglesParrainage()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+</button>
+</div>
+
+<div class="parrainage-solde-box">
+<div class="parrainage-solde-label" data-i18n="parrainage_solde_label">Solde parrainage</div>
+<div class="parrainage-solde-montant" id="dashboard-solde-montant">0 FCFA</div>
+<div class="parrainage-solde-souslabel" data-i18n="parrainage_gains_disponibles">Gains disponibles</div>
+<div class="parrainage-solde-icone">👛</div>
+</div>
+
+<div class="parrainage-section-titre" data-i18n="parrainage_mes_stats">Mes statistiques</div>
+<div class="parrainage-stats-grille">
+<div class="parrainage-stat-item">
+<div class="parrainage-stat-icone">👥</div>
+<div class="parrainage-stat-val" id="stat-filleuls">0</div>
+<div class="parrainage-stat-label" data-i18n="parrainage_filleuls_invites">Filleuls invités</div>
+</div>
+<div class="parrainage-stat-item">
+<div class="parrainage-stat-icone">📄</div>
+<div class="parrainage-stat-val" id="stat-annonces">0</div>
+<div class="parrainage-stat-label" data-i18n="parrainage_annonces_creees">Annonces créées</div>
+</div>
+<div class="parrainage-stat-item">
+<div class="parrainage-stat-icone">👤</div>
+<div class="parrainage-stat-val" id="stat-contacts">0</div>
+<div class="parrainage-stat-label" data-i18n="parrainage_contacts_recus">Contacts reçus</div>
+</div>
+</div>
+
+<div class="parrainage-section-titre" data-i18n="parrainage_filleuls_recents">Mes filleuls récents</div>
+<div class="parrainage-filleuls-liste" id="parrainage-filleuls-liste">
+<div class="loader-full"><div class="spinner"></div><span data-i18n="chargement">Chargement...</span></div>
+</div>
+
+<button class="btn-secondaire" style="margin:16px; width:calc(100% - 32px);" onclick="allerTousLesFilleuls()" data-i18n="parrainage_voir_tous_filleuls">Voir tous mes filleuls</button>
+</div>
+
+
+<div class="vue" id="vue-parrainage-inviter">
+<div class="header-simple">
+<button class="back-btn" onclick="allerParrainageAccueil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_inviter_ami">Inviter un ami</div>
+</div>
+
+<div class="parrainage-inviter-body">
+<div class="parrainage-inviter-titre" data-i18n-html="parrainage_partagez_lien">Partagez votre lien<br>de parrainage</div>
+
+<div class="parrainage-lien-box">
+<span id="parrainage-lien-texte">https://pirbao.ci/ref/...</span>
+<button class="btn-copier-lien" onclick="copierLienParrainage()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+</button>
+</div>
+
+<div class="parrainage-partage-grille">
+<button class="parrainage-partage-item" onclick="partagerParrainageVia('whatsapp')">
+<div class="parrainage-partage-icone" style="background:#25D366;">
+<svg viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.28-1.38a9.9 9.9 0 0 0 4.76 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 0"/></svg>
+</div>
+<span>WhatsApp</span>
+</button>
+<button class="parrainage-partage-item" onclick="partagerParrainageVia('facebook')">
+<div class="parrainage-partage-icone" style="background:#1877F2;">
+<svg viewBox="0 0 24 24" fill="#fff"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+</div>
+<span>Facebook</span>
+</button>
+<button class="parrainage-partage-item" onclick="partagerParrainageVia('telegram')">
+<div class="parrainage-partage-icone" style="background:#26A5E4;">
+<svg viewBox="0 0 24 24" fill="#fff"><path d="M21.5 4.5L2.5 12l6 2 2 6 3-4 5 4 3-17.5z"/></svg>
+</div>
+<span>Telegram</span>
+</button>
+<button class="parrainage-partage-item" onclick="partagerParrainageVia('sms')">
+<div class="parrainage-partage-icone" style="background:#25D366;">
+<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</div>
+<span>SMS</span>
+</button>
+<button class="parrainage-partage-item" onclick="copierLienParrainage()">
+<div class="parrainage-partage-icone" style="background:#f0f0f0;">
+<svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+</div>
+<span data-i18n="parrainage_copier_lien">Copier le lien</span>
+</button>
+<button class="parrainage-partage-item" onclick="partagerParrainageVia('plus')">
+<div class="parrainage-partage-icone" style="background:#333;">
+<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+</div>
+<span data-i18n="parrainage_plus">Plus</span>
+</button>
+</div>
+
+<div class="parrainage-comment-box">
+<div class="parrainage-comment-titre" data-i18n="parrainage_comment_ca_marche">Comment ça marche ?</div>
+<div class="parrainage-comment-item">
+<span class="parrainage-comment-icone">📄</span>
+<span data-i18n="parrainage_comment1">Votre ami crée au moins une annonce</span>
+</div>
+<div class="parrainage-comment-item">
+<span class="parrainage-comment-icone">💬</span>
+<span data-i18n="parrainage_comment2">Une personne le contacte</span>
+</div>
+<div class="parrainage-comment-item">
+<span class="parrainage-comment-icone">🔗</span>
+<span data-i18n-html="parrainage_comment3">Vous gagnez 500 FCFA 🎉</span>
+</div>
+</div>
+</div>
+</div>
+
+
+<div class="vue" id="vue-parrainage-gains">
+<div class="header-simple">
+<button class="back-btn" onclick="allerTableauDeBordParrainage()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_mes_gains">Mes gains</div>
+</div>
+
+<div class="parrainage-gains-total-box">
+<div class="parrainage-gains-total-montant" id="gains-total-montant">0 FCFA</div>
+<div class="parrainage-gains-total-label" data-i18n="parrainage_total_gains">Total des gains</div>
+</div>
+
+<div class="parrainage-gains-liste" id="parrainage-gains-liste">
+<div class="loader-full"><div class="spinner"></div><span data-i18n="chargement">Chargement...</span></div>
+</div>
+</div>
+
+
+<div class="vue" id="vue-parrainage-detail-gain">
+<div class="header-simple">
+<button class="back-btn" onclick="allerTableauDeBordParrainage()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_detail_gain">Détails du gain</div>
+</div>
+
+<div class="parrainage-detail-gain-box">
+<div class="parrainage-detail-gain-icone">🎁</div>
+<div class="parrainage-detail-gain-titre" data-i18n="parrainage_felicitations">Félicitations ! 🎉</div>
+<div class="parrainage-detail-gain-soustitre" data-i18n="parrainage_vous_avez_gagne">Vous avez gagné</div>
+<div class="parrainage-detail-gain-montant" id="detail-gain-montant">500 FCFA</div>
+<div class="parrainage-detail-gain-texte" id="detail-gain-texte"></div>
+<button class="btn-principal" onclick="allerTableauDeBordParrainage()" data-i18n="parrainage_voir_mes_gains">Voir mes gains</button>
+</div>
+</div>
+
+
+<div class="vue" id="vue-parrainage-tous-filleuls">
+<div class="header-simple">
+<button class="back-btn" onclick="allerTableauDeBordParrainage()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="parrainage_tous_mes_filleuls">Tous mes filleuls</div>
+</div>
+<div class="parrainage-filleuls-liste" id="parrainage-tous-filleuls-liste">
+<div class="loader-full"><div class="spinner"></div><span data-i18n="chargement">Chargement...</span></div>
+</div>
+</div>
+
+
+<div class="vue" id="vue-parrainage-regles">
+<div class="header-simple">
+<button class="back-btn" onclick="fermerReglesParrainage()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_regles_parrainage">Règles du parrainage</div>
+</div>
+
+<div class="parrainage-regles-liste">
+<div class="parrainage-regle-item">
+<div class="parrainage-regle-icone">📄</div>
+<div class="parrainage-regle-textes">
+<div class="parrainage-regle-titre" data-i18n="parrainage_regle1_titre">1. Invitation</div>
+<div class="parrainage-regle-texte" data-i18n="parrainage_regle1_texte">Partagez votre lien de parrainage à vos amis.</div>
+</div>
+</div>
+<div class="parrainage-regle-item">
+<div class="parrainage-regle-icone">🕐</div>
+<div class="parrainage-regle-textes">
+<div class="parrainage-regle-titre" data-i18n="parrainage_regle2_titre">2. Annonce créée</div>
+<div class="parrainage-regle-texte" data-i18n="parrainage_regle2_texte">Votre ami doit créer au moins une annonce.</div>
+</div>
+</div>
+<div class="parrainage-regle-item">
+<div class="parrainage-regle-icone">💬</div>
+<div class="parrainage-regle-textes">
+<div class="parrainage-regle-titre" data-i18n="parrainage_regle3_titre">3. Contact reçu</div>
+<div class="parrainage-regle-texte" data-i18n="parrainage_regle3_texte">Au moins une personne doit le contacter.</div>
+</div>
+</div>
+<div class="parrainage-regle-item">
+<div class="parrainage-regle-icone">🔗</div>
+<div class="parrainage-regle-textes">
+<div class="parrainage-regle-titre" data-i18n="parrainage_regle4_titre">4. Gain</div>
+<div class="parrainage-regle-texte" data-i18n="parrainage_regle4_texte">Vous recevez 500 FCFA sur votre solde Pirbao.</div>
+</div>
+</div>
+</div>
+</div>

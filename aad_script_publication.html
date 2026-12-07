@@ -1,0 +1,152 @@
+<script>
+var etapeActuelle = 1;
+var photosSelectionnees = [];
+
+function ouvrirPublication() {
+if (!utilisateurConnecte) {
+changerVue('vue-connexion');
+return;
+}
+changerVue('vue-publication');
+reinitialiserFormulairePublication();
+}
+
+function reinitialiserFormulairePublication() {
+etapeActuelle = 1;
+photosSelectionnees = [];
+document.getElementById('preview-photos').innerHTML = '';
+document.querySelectorAll('.etape-contenu').forEach(function(e) { e.className = 'etape-contenu'; });
+document.getElementById('etape-1').className = 'etape-contenu actif';
+document.querySelectorAll('.etape-cercle').forEach(function(c, i) {
+c.className = 'etape-cercle' + (i === 0 ? ' actif' : '');
+});
+document.querySelectorAll('.etape-ligne').forEach(function(l) { l.className = 'etape-ligne'; });
+}
+
+function allerEtape(numero) {
+document.getElementById('etape-' + etapeActuelle).className = 'etape-contenu';
+document.getElementById('etape-' + numero).className = 'etape-contenu actif';
+
+for (var i = 1; i <= 4; i++) {
+var cercle = document.getElementById('cercle-etape-' + i);
+if (i < numero) cercle.className = 'etape-cercle complete';
+else if (i === numero) cercle.className = 'etape-cercle actif';
+else cercle.className = 'etape-cercle';
+}
+for (var j = 1; j <= 3; j++) {
+var ligne = document.getElementById('ligne-' + j + '-' + (j + 1));
+ligne.className = 'etape-ligne' + (j < numero ? ' complete' : '');
+}
+etapeActuelle = numero;
+window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function etapePrecedentePublication() {
+if (etapeActuelle > 1) {
+allerEtape(etapeActuelle - 1);
+} else {
+allerAccueil();
+}
+}
+
+function previewPhotos(event) {
+var fichiers = event.target.files;
+var conteneur = document.getElementById('preview-photos');
+for (var i = 0; i < fichiers.length; i++) {
+(function(fichier) {
+var reader = new FileReader();
+reader.onload = function(e) {
+var base64 = e.target.result.split(',')[1];
+photosSelectionnees.push({ data: base64, mimeType: fichier.type });
+var img = document.createElement('img');
+img.src = e.target.result;
+conteneur.appendChild(img);
+};
+reader.readAsDataURL(fichier);
+})(fichiers[i]);
+}
+}
+
+function validerEtape1() {
+if (photosSelectionnees.length < 3) {
+document.getElementById('erreur-etape-1').innerText = traduire('pub_err_photos_min');
+return;
+}
+document.getElementById('erreur-etape-1').innerText = '';
+allerEtape(2);
+}
+
+function contientNumeroTelephone(texte) {
+if (!texte) return false;
+var chiffresConsecutifs = texte.replace(/[\s.\-()]/g, '').match(/\d{7,}/g);
+return !!(chiffresConsecutifs && chiffresConsecutifs.length > 0);
+}
+
+function validerEtape2() {
+var titre = document.getElementById('p-titre').value;
+var ville = document.getElementById('p-ville').value;
+var description = document.getElementById('p-description').value;
+
+if (!titre || !ville) {
+document.getElementById('erreur-etape-2').innerText = traduire('pub_err_champs_min_etape2');
+return;
+}
+
+if (contientNumeroTelephone(titre) || contientNumeroTelephone(description)) {
+document.getElementById('erreur-etape-2').innerText = traduire('pub_err_telephone_texte');
+return;
+}
+
+document.getElementById('erreur-etape-2').innerText = '';
+allerEtape(3);
+}
+
+function validerEtape3() {
+var prix = document.getElementById('p-prix').value;
+if (!prix) {
+document.getElementById('erreur-etape-3').innerText = traduire('pub_err_champs_min_etape3');
+return;
+}
+if (!utilisateurConnecte) {
+changerVue('vue-connexion');
+return;
+}
+document.getElementById('erreur-etape-3').innerText = '';
+soumettrePublicationFinale();
+}
+
+function soumettrePublicationFinale() {
+var donnees = {
+titre: document.getElementById('p-titre').value,
+type: document.getElementById('p-type').value,
+transaction: document.getElementById('p-transaction').value,
+ville: document.getElementById('p-ville').value,
+quartier: document.getElementById('p-quartier').value,
+chambres: document.getElementById('p-chambres').value,
+sallesDeBain: document.getElementById('p-sallesdebain').value,
+garages: document.getElementById('p-garages').value,
+titreFoncier: document.getElementById('c-titre-foncier').checked,
+meuble: document.getElementById('c-meuble').checked,
+neuf: document.getElementById('c-neuf').checked,
+description: document.getElementById('p-description').value,
+prix: document.getElementById('p-prix').value,
+negociable: document.getElementById('p-negociable').checked,
+superficie: document.getElementById('p-superficie').value,
+nomVendeur: utilisateurConnecte.nom,
+telephoneVendeur: utilisateurConnecte.tel
+};
+
+google.script.run
+.withSuccessHandler(function(res) {
+allerEtape(4);
+})
+.withFailureHandler(function(err) {
+document.getElementById('erreur-etape-3').innerText = 'Erreur : ' + err.message;
+})
+.publierAnnonce(donnees, photosSelectionnees);
+}
+
+function voirMonAnnoncePubliee() {
+allerAccueil();
+}
+</script>

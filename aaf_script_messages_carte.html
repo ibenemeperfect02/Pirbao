@@ -1,0 +1,158 @@
+<script>
+var ongletMessagesActuel = 'recue';
+var messagesCharges = [];
+var carteLeaflet = null;
+var annoncesCarte = [];
+
+var VILLES_COORDS = {
+"abidjan": { lat: 5.3600, lng: -4.0083 },
+"bouake": { lat: 7.6939, lng: -5.0300 },
+"daloa": { lat: 6.8770, lng: -6.4502 },
+"yamoussoukro": { lat: 6.8276, lng: -5.2893 },
+"san pedro": { lat: 4.7485, lng: -6.6363 },
+"korhogo": { lat: 9.4580, lng: -5.6296 },
+"man": { lat: 7.4125, lng: -7.5539 },
+"gagnoa": { lat: 6.1319, lng: -5.9506 },
+"divo": { lat: 5.8372, lng: -5.3572 },
+"abengourou": { lat: 6.7297, lng: -3.4964 },
+"grand-bassam": { lat: 5.2109, lng: -3.7381 },
+"bassam": { lat: 5.2109, lng: -3.7381 },
+"bingerville": { lat: 5.3556, lng: -3.8828 },
+"anyama": { lat: 5.4939, lng: -4.0511 },
+"soubre": { lat: 5.7847, lng: -6.5936 }
+};
+var COORD_DEFAUT = { lat: 7.5399, lng: -5.5471 };
+
+function allerMessages() {
+if (!utilisateurConnecte) { changerVue('vue-connexion'); return; }
+changerVue('vue-messages');
+chargerMesMessages();
+}
+
+function chargerMesMessages() {
+document.getElementById('liste-messages').innerHTML = '<div class="loader-full"><div class="spinner"></div>' + traduire('chargement') + '</div>';
+google.script.run.withSuccessHandler(function(messages) {
+messagesCharges = messages || [];
+afficherMessages();
+}).withFailureHandler(function() {
+document.getElementById('liste-messages').innerHTML = '<div class="vide-etat">' + traduire('erreur_chargement_messages') + '</div>';
+}).getMesMessages(utilisateurConnecte.tel);
+}
+
+function changerOngletMessages(type) {
+ongletMessagesActuel = type;
+document.getElementById('onglet-recues').className = 'messages-onglet' + (type === 'recue' ? ' actif' : '');
+document.getElementById('onglet-envoyees').className = 'messages-onglet' + (type === 'envoyee' ? ' actif' : '');
+afficherMessages();
+}
+
+function afficherMessages() {
+var conteneur = document.getElementById('liste-messages');
+var filtres = messagesCharges.filter(function(m) { return m.type === ongletMessagesActuel; });
+
+if (filtres.length === 0) {
+conteneur.innerHTML = '<div class="vide-etat">' + traduire('messages_aucun') + '</div>';
+return;
+}
+
+var html = '';
+filtres.forEach(function(m) {
+var dateAffichee = '';
+try { dateAffichee = new Date(m.date).toLocaleDateString(); } catch (e) {}
+var nomAffiche = m.type === 'recue' ? m.autrePersonneNom : m.annonceTitre;
+var statutTexte = m.statut === 'Payee' ? traduire('messages_statut_payee') : traduire('messages_statut_attente');
+
+html += '<div class="message-card" onclick="ouvrirDetail(\'' + m.annonceId + '\')">';
+html += '<img src="' + (m.annoncePhoto || '') + '">';
+html += '<div class="message-card-infos">';
+html += '<div class="message-card-titre">' + m.annonceTitre + '</div>';
+html += '<div class="message-card-nom">' + nomAffiche + '</div>';
+html += '<div class="message-card-date">' + dateAffichee + '</div>';
+html += '</div>';
+html += '<div class="message-statut ' + m.statut + '">' + statutTexte + '</div>';
+html += '</div>';
+});
+conteneur.innerHTML = html;
+}
+
+function allerCarte() {
+changerVue('vue-carte');
+chargerCarte();
+}
+
+function chargerCarte() {
+document.getElementById('carte-conteneur').innerHTML = '<div class="loader-full"><div class="spinner"></div>' + traduire('chargement') + '</div>';
+google.script.run.withSuccessHandler(function(annonces) {
+annoncesCarte = annonces || [];
+initialiserCarteLeaflet();
+}).withFailureHandler(function() {
+document.getElementById('carte-conteneur').innerHTML = '<div class="vide-etat">' + traduire('erreur_chargement_annonces') + '</div>';
+}).rechercherAnnonces({});
+}
+
+function normaliserNomVille(ville) {
+return String(ville || '').trim().toLowerCase();
+}
+
+function initialiserCarteLeaflet() {
+document.getElementById('carte-conteneur').innerHTML = '';
+
+if (carteLeaflet) {
+carteLeaflet.remove();
+carteLeaflet = null;
+}
+
+carteLeaflet = L.map('carte-conteneur', { zoomControl: true }).setView([7.5399, -5.5471], 7);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+attribution: '&copy; OpenStreetMap contributors',
+maxZoom: 18
+}).addTo(carteLeaflet);
+
+var groupesParVille = {};
+annoncesCarte.forEach(function(a) {
+var cleVille = normaliserNomVille(a.Ville);
+if (!cleVille) return;
+if (!groupesParVille[cleVille]) groupesParVille[cleVille] = { nomAffiche: a.Ville, annonces: [] };
+groupesParVille[cleVille].annonces.push(a);
+});
+
+Object.keys(groupesParVille).forEach(function(cleVille) {
+var groupe = groupesParVille[cleVille];
+var coord = VILLES_COORDS[cleVille] || COORD_DEFAUT;
+var nombre = groupe.annonces.length;
+var rayon = Math.min(8000 + nombre * 1500, 25000);
+
+var cercle = L.circle([coord.lat, coord.lng], {
+radius: rayon,
+color: '#f5a623',
+fillColor: '#f5a623',
+fillOpacity: 0.35,
+weight: 2,
+className: 'leaflet-cercle-ville'
+}).addTo(carteLeaflet);
+
+var contenuPopup = '<div class="popup-ville-nom">' + groupe.nomAffiche + '</div>';
+contenuPopup += '<div class="popup-ville-count">' + nombre + ' ' + (nombre > 1 ? traduire('resultats_pluriel') : traduire('resultat_singulier')) + '</div>';
+contenuPopup += '<button class="popup-ville-btn" onclick="afficherAnnoncesVille(\'' + cleVille + '\')">' + traduire('carte_voir_annonces') + '</button>';
+
+cercle.bindPopup(contenuPopup);
+cercle.on('click', function() { cercle.openPopup(); });
+});
+
+window.groupesParVilleCarte = groupesParVille;
+}
+
+function afficherAnnoncesVille(cleVille) {
+var groupe = window.groupesParVilleCarte[cleVille];
+if (!groupe) return;
+
+document.getElementById('carte-liste-titre').innerText = groupe.nomAffiche + ' (' + groupe.annonces.length + ')';
+afficherListeBiens(groupe.annonces, 'carte-liste-annonces');
+document.getElementById('carte-liste-panneau').style.display = 'block';
+}
+
+function fermerPanneauCarte() {
+document.getElementById('carte-liste-panneau').style.display = 'none';
+}
+</script>

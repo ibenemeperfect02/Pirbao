@@ -1,0 +1,351 @@
+
+<div class="vue" id="vue-connexion">
+<div class="header-simple">
+<button class="back-btn" onclick="allerAccueil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" id="titre-connexion" data-i18n="titre_connexion">Connexion</div>
+</div>
+
+<div class="recherche-body">
+<div class="toggle-connexion">
+<button class="toggle-btn actif" id="btn-mode-connexion" onclick="basculerModeConnexion('connexion')" data-i18n="btn_se_connecter">Se connecter</button>
+<button class="toggle-btn" id="btn-mode-inscription" onclick="basculerModeConnexion('inscription')" data-i18n="btn_creer_compte">Créer un compte</button>
+</div>
+
+<div id="champ-nom-inscription" style="display:none;">
+<label data-i18n="label_photo_profil">Photo de profil (optionnel)</label>
+<div class="photo-profil-select" id="photo-profil-select" onclick="document.getElementById('input-photo-inscription').click()">
+<img id="apercu-photo-inscription" style="display:none;">
+<svg id="icone-photo-inscription" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+</div>
+<input type="file" id="input-photo-inscription" accept="image/*" style="display:none;" onchange="previsualiserPhotoInscription(event)">
+
+<label data-i18n="label_nom_complet">Nom complet</label>
+<input type="text" id="conn-nom" placeholder="Ton nom complet" data-i18n-placeholder="placeholder_nom_complet">
+</div>
+
+<label data-i18n="label_telephone">Téléphone</label>
+<input type="tel" id="conn-tel" placeholder="07XXXXXXXX" data-i18n-placeholder="placeholder_telephone">
+
+<label data-i18n="label_mot_de_passe">Mot de passe</label>
+<input type="password" id="conn-motdepasse" placeholder="••••••••">
+
+<div class="msg-erreur" id="erreur-connexion"></div>
+<button class="btn-principal" id="btn-valider-connexion" onclick="validerConnexion()" data-i18n="btn_se_connecter">Se connecter</button>
+</div>
+</div>
+
+
+<div class="vue" id="vue-profil">
+<div class="header-accueil">
+<img src="https://lh3.googleusercontent.com/d/1FxBHVMZ8aYTrwYF4fkgWz4fdT1dFI1YH" alt="PIRBAO" onclick="allerAccueil()" style="cursor:pointer;">
+</div>
+
+<div id="profil-non-connecte" style="padding:40px 20px; text-align:center;">
+<div style="font-size:40px; margin-bottom:12px;">👤</div>
+<div style="font-size:16px; font-weight:700; margin-bottom:16px;" data-i18n="profil_non_connecte_titre">Connecte-toi pour accéder à ton profil</div>
+<button class="btn-principal" onclick="changerVue('vue-connexion')" data-i18n="btn_se_connecter">Se connecter</button>
+</div>
+
+<div id="profil-connecte" style="display:none;">
+<div class="profil-entete">
+<div class="profil-avatar-clickable" onclick="declencherChoixPhotoProfil()">
+<div class="profil-avatar" id="profil-avatar-lettre">K</div>
+<img class="profil-avatar-photo" id="profil-avatar-photo" style="display:none;">
+<div class="profil-avatar-edit-icone">
+<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+</div>
+</div>
+<input type="file" id="input-photo-parametres" accept="image/*" style="display:none;" onchange="changerPhotoProfilDepuisParametres(event)">
+<div class="profil-infos-nom">
+<div class="profil-nom" id="profil-nom-affiche">-</div>
+<div class="profil-tel" id="profil-tel-affiche">-</div>
+</div>
+</div>
+
+<div class="profil-menu">
+<button class="profil-item" onclick="allerMesAnnonces()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+<span data-i18n="profil_mes_annonces">Mes annonces</span>
+<svg class="chevron-profil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="profil-item" onclick="allerFavorisConnecte()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+<span data-i18n="profil_mes_favoris">Mes favoris</span>
+<svg class="chevron-profil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="profil-item" onclick="allerMessages()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+<span data-i18n="profil_messages">Messages</span>
+<svg class="chevron-profil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="profil-item profil-item-nouveau" id="btn-portefeuille" onclick="allerPortefeuille()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="17" cy="15" r="1.5"/></svg>
+<span data-i18n="profil_portefeuille" style="flex:1; text-align:left;">Portefeuille</span>
+<span class="badge-nouveau" id="badge-portefeuille-nouveau" data-i18n="profil_badge_nouveau">Nouveau</span>
+<svg class="chevron-profil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="profil-item profil-item-nouveau" id="btn-signaler" onclick="allerSignalerProbleme()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+<span data-i18n="profil_signaler" style="flex:1; text-align:left;">Signaler un problème</span>
+<span class="badge-nouveau" id="badge-signaler-nouveau" data-i18n="profil_badge_nouveau">Nouveau</span>
+<svg class="chevron-profil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="profil-item" onclick="allerCarte()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+<span data-i18n="profil_carte">Carte</span>
+<svg class="chevron-profil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="profil-item profil-item-nouveau" id="btn-parrainage" onclick="ouvrirParrainage()">
+<span style="font-size:20px; width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; line-height:1;">🎁</span>
+<span data-i18n="profil_parrainage" style="flex:1; text-align:left;">Parrainage</span>
+<span class="badge-nouveau" id="badge-parrainage-nouveau" data-i18n="profil_badge_nouveau">Nouveau</span>
+<svg class="chevron-profil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="profil-item" onclick="ouvrirModaleLangue()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+<span data-i18n="profil_langue">Langue</span>
+<svg class="chevron-profil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="profil-item" onclick="ouvrirBientotDisponible(traduire('profil_aide_support'))">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+<span data-i18n="profil_aide_support">Aide et support</span>
+<svg class="chevron-profil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+</div>
+
+<button class="profil-deconnexion" onclick="deconnecterUtilisateur()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+<span data-i18n="profil_deconnexion">Déconnexion</span>
+</button>
+</div>
+</div>
+
+
+<div class="vue" id="vue-mes-annonces">
+<div class="header-simple">
+<button class="back-btn" onclick="allerProfil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_mes_annonces">Mes annonces</div>
+</div>
+<div class="liste-resultats" id="liste-mes-annonces">
+<div class="loader-full"><div class="spinner"></div>Chargement...</div>
+</div>
+</div>
+
+
+<div class="vue" id="vue-favoris">
+<div class="header-simple">
+<button class="back-btn" onclick="allerAccueil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_mes_favoris">Mes favoris</div>
+</div>
+<div class="liste-resultats" id="liste-favoris">
+<div class="loader-full"><div class="spinner"></div>Chargement...</div>
+</div>
+</div>
+
+<div class="vue" id="vue-portefeuille">
+<div class="header-simple">
+<button class="back-btn" onclick="allerProfil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_portefeuille">Portefeuille</div>
+</div>
+<div class="recherche-body">
+<div class="portefeuille-solde-bloc">
+<div class="portefeuille-solde-label" data-i18n="portefeuille_solde_disponible">Solde disponible</div>
+<div class="portefeuille-solde-montant" id="portefeuille-solde-montant">0 FCFA</div>
+<div class="portefeuille-solde-explication" data-i18n="portefeuille_explication_courte">Ce solde sert à garder vos annonces visibles. Chaque contact coûte 1000 FCFA.</div>
+</div>
+
+<div class="portefeuille-actions">
+<button class="portefeuille-action-btn" onclick="allerRechargerPortefeuille()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+<span data-i18n="portefeuille_recharger">Recharger</span>
+</button>
+<button class="portefeuille-action-btn" onclick="allerDemanderRetrait()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+<span data-i18n="portefeuille_retrait">Demander un retrait</span>
+</button>
+</div>
+
+<div class="portefeuille-comment">
+<div class="portefeuille-comment-titre" data-i18n="portefeuille_comment_titre">Comment ça fonctionne ?</div>
+<div class="portefeuille-comment-item">
+<span class="portefeuille-comment-icone">📥</span>
+<span data-i18n="portefeuille_comment_1">Rechargez votre portefeuille (ex : 5000 FCFA)</span>
+</div>
+<div class="portefeuille-comment-item">
+<span class="portefeuille-comment-icone">👁️</span>
+<span data-i18n="portefeuille_comment_2">Vos annonces restent visibles au public</span>
+</div>
+<div class="portefeuille-comment-item">
+<span class="portefeuille-comment-icone">📞</span>
+<span data-i18n="portefeuille_comment_3">Chaque fois qu'un contact est reçu, 1000 FCFA est prélevé</span>
+</div>
+<div class="portefeuille-comment-item">
+<span class="portefeuille-comment-icone">⚠️</span>
+<span data-i18n="portefeuille_comment_4">Si le solde est inférieur à 1000 FCFA, vos annonces sont masquées</span>
+</div>
+<div class="portefeuille-comment-item">
+<span class="portefeuille-comment-icone">🔓</span>
+<span data-i18n="portefeuille_comment_5">Vous pouvez retirer votre argent à tout moment</span>
+</div>
+</div>
+
+<div class="portefeuille-historique" id="portefeuille-historique">
+</div>
+</div>
+</div>
+
+
+<div class="vue" id="vue-retrait">
+<div class="header-simple">
+<button class="back-btn" onclick="allerPortefeuille()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_retrait">Demander un retrait</div>
+</div>
+<div class="recherche-body">
+<div class="portefeuille-solde-bloc portefeuille-solde-bloc-clair">
+<div class="portefeuille-solde-label" data-i18n="portefeuille_solde_disponible">Solde disponible</div>
+<div class="portefeuille-solde-montant" id="retrait-solde-montant">0 FCFA</div>
+</div>
+
+<label data-i18n="retrait_label_montant">Montant à retirer</label>
+<input type="number" id="retrait-montant" placeholder="Entrez le montant" data-i18n-placeholder="retrait_placeholder_montant">
+<div class="champ-note" data-i18n="retrait_min">Minimum de retrait : 1000 FCFA</div>
+
+<label data-i18n="retrait_label_methode">Méthode de retrait</label>
+<div class="recharge-methode-liste" id="liste-methodes-retrait">
+<div class="recharge-methode-item actif" id="retrait-methode-mtn" onclick="choisirMethodeRetrait('MTN Money', this)">
+<span class="recharge-methode-icone">📟</span>
+<span data-i18n="methode_mtn_money">MTN Money</span>
+<div class="recharge-methode-radio actif"></div>
+</div>
+<div class="recharge-methode-item" id="retrait-methode-moov" onclick="choisirMethodeRetrait('Moov Money', this)">
+<span class="recharge-methode-icone">📲</span>
+<span data-i18n="methode_moov_money">Moov Money</span>
+<div class="recharge-methode-radio"></div>
+</div>
+<div class="recharge-methode-item" id="retrait-methode-orange" onclick="choisirMethodeRetrait('Orange Money', this)">
+<span class="recharge-methode-icone">🍊</span>
+<span data-i18n="methode_orange_money">Orange Money</span>
+<div class="recharge-methode-radio"></div>
+</div>
+<div class="recharge-methode-item" id="retrait-methode-wave" onclick="choisirMethodeRetrait('Wave', this)">
+<span class="recharge-methode-icone">🐧</span>
+<span data-i18n="methode_wave">Wave</span>
+<div class="recharge-methode-radio"></div>
+</div>
+</div>
+<input type="hidden" id="retrait-methode-valeur" value="MTN Money">
+
+<label data-i18n="retrait_label_numero">Numéro de téléphone</label>
+<input type="tel" id="retrait-numero" placeholder="07 00 00 00 00" data-i18n-placeholder="placeholder_telephone">
+
+<div class="msg-erreur" id="erreur-retrait"></div>
+<button class="btn-principal" onclick="validerDemandeRetrait()" data-i18n="btn_demander_retrait">Demander le retrait</button>
+</div>
+</div>
+
+
+<div class="vue" id="vue-recharge">
+<div class="header-simple">
+<button class="back-btn" onclick="allerPortefeuille()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_recharge">Recharger le portefeuille</div>
+</div>
+<div class="recherche-body">
+<div class="portefeuille-solde-bloc portefeuille-solde-bloc-vert">
+<div class="portefeuille-solde-label" data-i18n="recharge_solde_actuel">Solde actuel</div>
+<div class="portefeuille-solde-montant" id="recharge-solde-montant">0 FCFA</div>
+</div>
+
+<label data-i18n="recharge_label_montant">Montant de recharge</label>
+<div class="recharge-montants-rapides">
+<button class="recharge-montant-btn" data-montant="1000" onclick="choisirMontantRecharge(1000, this)">1 000</button>
+<button class="recharge-montant-btn" data-montant="2000" onclick="choisirMontantRecharge(2000, this)">2 000</button>
+<button class="recharge-montant-btn actif" data-montant="5000" onclick="choisirMontantRecharge(5000, this)">5 000</button>
+<button class="recharge-montant-btn" data-montant="10000" onclick="choisirMontantRecharge(10000, this)">10 000</button>
+</div>
+
+<label data-i18n="recharge_label_autre">Autre montant</label>
+<input type="number" id="recharge-autre-montant" placeholder="Entrez le montant" data-i18n-placeholder="recharge_placeholder_autre">
+
+<label data-i18n="recharge_label_methode">Méthode de paiement</label>
+<div class="recharge-methode-liste">
+<div class="recharge-methode-item actif" id="methode-wave">
+<span class="recharge-methode-icone">🐧</span>
+<span data-i18n="methode_wave">Wave</span>
+<div class="recharge-methode-radio actif"></div>
+</div>
+</div>
+
+<div class="msg-erreur" id="erreur-recharge"></div>
+<button class="btn-principal" onclick="validerDemandeRecharge()" data-i18n="btn_continuer">Continuer</button>
+</div>
+</div>
+
+
+<div class="vue" id="vue-signaler">
+<div class="header-simple">
+<button class="back-btn" onclick="allerProfil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_signaler">Signaler un problème</div>
+</div>
+<div class="recherche-body">
+<div class="signaler-bandeau">
+<span class="signaler-bandeau-icone">⚠️</span>
+<span data-i18n="signaler_bandeau_texte">Vous avez payé mais votre paiement n'a pas été pris en compte ? Signalez-le ici, nous allons vérifier.</span>
+</div>
+
+<label data-i18n="signaler_label_type">Type de problème</label>
+<select id="signaler-type">
+<option value="Paiement non pris en compte" data-i18n="signaler_type_1">Paiement non pris en compte</option>
+<option value="Montant incorrect" data-i18n="signaler_type_2">Montant incorrect débité</option>
+<option value="Autre" data-i18n="signaler_type_3">Autre problème</option>
+</select>
+
+<label data-i18n="signaler_label_annonce">Annonce concernée</label>
+<input type="text" id="signaler-annonce-id" placeholder="ID de l'annonce" readonly>
+
+<label data-i18n="signaler_label_transaction">Numéro de transaction (si disponible)</label>
+<input type="text" id="signaler-transaction" placeholder="Entrez le numéro" data-i18n-placeholder="signaler_placeholder_transaction">
+
+<label data-i18n="signaler_label_capture">Capture d'écran de la preuve</label>
+<div class="signaler-upload-zone" id="signaler-upload-zone" onclick="document.getElementById('input-capture-signalement').click()">
+<img id="apercu-capture-signalement" style="display:none;">
+<div id="signaler-upload-placeholder">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+<span data-i18n="signaler_ajouter_capture">Ajouter une capture d'écran</span>
+</div>
+</div>
+<input type="file" id="input-capture-signalement" accept="image/*" style="display:none;" onchange="previsualiserCaptureSignalement(event)">
+
+<label data-i18n="signaler_label_description">Description (facultatif)</label>
+<textarea id="signaler-description" placeholder="Décrivez votre problème..." data-i18n-placeholder="signaler_placeholder_description" rows="3"></textarea>
+
+<div class="msg-erreur" id="erreur-signaler"></div>
+<button class="btn-principal" onclick="validerSignalement()" data-i18n="btn_envoyer_signalement">Envoyer le signalement</button>
+</div>
+</div>
+
+
+<div class="vue" id="vue-notifications">
+<div class="header-simple">
+<button class="back-btn" onclick="allerProfil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_notifications">Notification</div>
+</div>
+<div class="liste-resultats" id="liste-notifications">
+<div class="loader-full"><div class="spinner"></div>Chargement...</div>
+</div>
+</div>

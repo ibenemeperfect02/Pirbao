@@ -1,0 +1,139 @@
+
+<div class="vue" id="vue-publication">
+<div class="header-simple">
+<button class="back-btn" onclick="etapePrecedentePublication()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_publier">Publier une annonce</div>
+</div>
+
+<div class="etapes-progression">
+<div class="etape-cercle actif" id="cercle-etape-1">1</div>
+<div class="etape-ligne" id="ligne-1-2"></div>
+<div class="etape-cercle" id="cercle-etape-2">2</div>
+<div class="etape-ligne" id="ligne-2-3"></div>
+<div class="etape-cercle" id="cercle-etape-3">3</div>
+<div class="etape-ligne" id="ligne-3-4"></div>
+<div class="etape-cercle" id="cercle-etape-4">4</div>
+</div>
+
+
+<div class="etape-contenu actif" id="etape-1">
+<div class="etape-titre" data-i18n="pub_etape1_titre">Ajoutez des photos</div>
+<div class="etape-sous-titre" data-i18n="pub_etape1_soustitre">Ajoutez au moins 3 photos de votre bien</div>
+
+<label class="zone-upload" id="zone-upload-photos" onclick="document.getElementById('p-photos').click()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+<div data-i18n="pub_ajouter_photos">Ajouter des photos</div>
+</label>
+<input type="file" id="p-photos" accept="image/*" multiple style="display:none" onchange="previewPhotos(event)">
+<div class="champ-photos" id="preview-photos"></div>
+<div class="msg-erreur" id="erreur-etape-1"></div>
+
+<button class="btn-continuer" onclick="validerEtape1()" data-i18n="pub_btn_continuer">Continuer</button>
+</div>
+
+
+<div class="etape-contenu" id="etape-2">
+<div class="etape-titre" data-i18n="pub_etape2_titre">Informations</div>
+
+<label data-i18n="label_titre_annonce">Titre de l'annonce</label>
+<input type="text" id="p-titre" placeholder="Ex: Villa moderne 4 chambres" data-i18n-placeholder="placeholder_titre_annonce">
+
+<label data-i18n="label_type_bien">Type de bien</label>
+<select id="p-type">
+<option value="Villa" data-i18n="type_villa">Villa</option>
+<option value="Appartement" data-i18n="type_appartement">Appartement</option>
+<option value="Studio" data-i18n="type_studio">Studio</option>
+<option value="Terrain" data-i18n="type_terrain">Terrain</option>
+<option value="Chambre" data-i18n="type_chambre">Chambre</option>
+<option value="Bureau" data-i18n="type_bureau">Bureau</option>
+<option value="Magasin" data-i18n="type_magasin">Magasin</option>
+</select>
+
+<label data-i18n="label_transaction">Transaction</label>
+<select id="p-transaction">
+<option value="Vendre" data-i18n="transaction_vendre">Vendre</option>
+<option value="Louer" data-i18n="transaction_louer">Louer</option>
+</select>
+
+<label data-i18n="label_localisation">Localisation</label>
+<input type="text" id="p-ville" placeholder="Ville" data-i18n-placeholder="placeholder_ville">
+<input type="text" id="p-quartier" placeholder="Quartier" data-i18n-placeholder="placeholder_quartier" style="margin-top:8px;">
+
+<label data-i18n="label_nb_chambres">Nombre de chambres</label>
+<select id="p-chambres">
+<option value="" data-i18n="opt_defaut_tiret">-</option>
+<option value="1" data-i18n="opt_1_chambre">1 chambre</option>
+<option value="2" data-i18n="opt_2_chambres">2 chambres</option>
+<option value="3" data-i18n="opt_3_chambres">3 chambres</option>
+<option value="4" data-i18n="opt_4_chambres">4 chambres</option>
+<option value="5" data-i18n="opt_5_chambres_plus">5 chambres et +</option>
+</select>
+
+<label data-i18n="label_salles_de_bain">Salles de bain</label>
+<select id="p-sallesdebain">
+<option value="" data-i18n="opt_defaut_tiret">-</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4" data-i18n="opt_4_et_plus">4 et +</option>
+</select>
+
+<label data-i18n="label_garages">Garages</label>
+<select id="p-garages">
+<option value="" data-i18n="opt_defaut_tiret">-</option>
+<option value="0">0</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3" data-i18n="opt_3_et_plus">3 et +</option>
+</select>
+
+<label data-i18n="label_caracteristiques">Caractéristiques</label>
+<div class="checkbox-groupe">
+<label class="checkbox-item"><input type="checkbox" id="c-titre-foncier"> <span data-i18n="chk_titre_foncier">Titre foncier</span></label>
+<label class="checkbox-item"><input type="checkbox" id="c-meuble"> <span data-i18n="chk_meuble">Meublé</span></label>
+<label class="checkbox-item"><input type="checkbox" id="c-neuf"> <span data-i18n="chk_neuf">Neuf</span></label>
+</div>
+
+<label data-i18n="label_description">Description</label>
+<textarea id="p-description" placeholder="Décris le bien..." data-i18n-placeholder="placeholder_description"></textarea>
+
+<div class="msg-erreur" id="erreur-etape-2"></div>
+<button class="btn-continuer" onclick="validerEtape2()" data-i18n="pub_btn_continuer">Continuer</button>
+</div>
+
+
+<div class="etape-contenu" id="etape-3">
+<div class="etape-titre" data-i18n="pub_etape3_titre">Prix</div>
+
+<label data-i18n="label_prix_vente">Prix de vente (FCFA)</label>
+<input type="number" id="p-prix" placeholder="Ex: 150000000" data-i18n-placeholder="placeholder_prix">
+
+<div class="toggle-row">
+<span data-i18n="label_negociable">Négociable</span>
+<label class="switch">
+<input type="checkbox" id="p-negociable">
+<span class="slider-switch"></span>
+</label>
+</div>
+
+<label data-i18n="label_surface">Surface (m²)</label>
+<input type="text" id="p-superficie" placeholder="Ex: 350" data-i18n-placeholder="placeholder_surface">
+
+<div class="msg-erreur" id="erreur-etape-3"></div>
+<button class="btn-continuer" onclick="validerEtape3()" data-i18n="pub_btn_continuer">Continuer</button>
+</div>
+
+
+<div class="etape-contenu" id="etape-4">
+<div class="confirmation-box">
+<div class="check-cercle">
+<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+</div>
+<div class="confirmation-titre" data-i18n="pub_confirmation_titre">Annonce publiée !</div>
+<div class="confirmation-texte" data-i18n="pub_confirmation_texte">Votre annonce est en ligne. Elle sera visible très bientôt.</div>
+</div>
+<button class="btn-continuer" id="btn-voir-annonce" onclick="voirMonAnnoncePubliee()" data-i18n="pub_voir_annonce">Voir mon annonce</button>
+</div>
+</div>

@@ -1,0 +1,42 @@
+
+<div class="vue" id="vue-messages">
+<div class="header-simple">
+<button class="back-btn" onclick="allerProfil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_messages">Messages</div>
+</div>
+
+<div class="messages-onglets">
+<button class="messages-onglet actif" id="onglet-recues" onclick="changerOngletMessages('recue')">
+<span data-i18n="messages_recues">Reçues</span>
+</button>
+<button class="messages-onglet" id="onglet-envoyees" onclick="changerOngletMessages('envoyee')">
+<span data-i18n="messages_envoyees">Envoyées</span>
+</button>
+</div>
+
+<div class="liste-messages" id="liste-messages">
+<div class="loader-full"><div class="spinner"></div><span data-i18n="chargement">Chargement...</span></div>
+</div>
+</div>
+
+
+<div class="vue" id="vue-carte">
+<div class="header-simple">
+<button class="back-btn" onclick="allerAccueil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_carte">Carte</div>
+</div>
+
+<div id="carte-conteneur"></div>
+
+<div class="carte-liste-panneau" id="carte-liste-panneau" style="display:none;">
+<div class="carte-liste-entete">
+<div class="carte-liste-titre" id="carte-liste-titre"></div>
+<button class="btn-fermer" onclick="fermerPanneauCarte()">×</button>
+</div>
+<div class="liste-resultats" id="carte-liste-annonces"></div>
+</div>
+</div>

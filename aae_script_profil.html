@@ -1,0 +1,453 @@
+<script>
+var utilisateurConnecte = null;
+var modeConnexionActuel = 'connexion';
+var photoInscriptionBase64 = null;
+var photoProfilEnAttente = null;
+var codeParrainDepuisURL = null;
+
+function capturerCodeParrainageDepuisURL() {
+try {
+var params = new URLSearchParams(window.location.search);
+var ref = params.get('ref');
+if (ref) {
+codeParrainDepuisURL = ref.trim();
+try { sessionStorage.setItem('pirbao_code_parrain_url', codeParrainDepuisURL); } catch (e) {}
+} else {
+try {
+var sauvegarde = sessionStorage.getItem('pirbao_code_parrain_url');
+if (sauvegarde) codeParrainDepuisURL = sauvegarde;
+} catch (e) {}
+}
+} catch (e) {}
+}
+
+function chargerSessionDepuisStockage() {
+try {
+var brut = sessionStorage.getItem('pirbao_session');
+if (brut) utilisateurConnecte = JSON.parse(brut);
+} catch (e) { utilisateurConnecte = null; }
+}
+function sauvegarderSession() {
+try { sessionStorage.setItem('pirbao_session', JSON.stringify(utilisateurConnecte)); } catch (e) {}
+}
+function effacerSession() {
+try { sessionStorage.removeItem('pirbao_session'); } catch (e) {}
+utilisateurConnecte = null;
+}
+
+function basculerModeConnexion(mode) {
+modeConnexionActuel = mode;
+if (mode === 'connexion') {
+document.getElementById('btn-mode-connexion').className = 'toggle-btn actif';
+document.getElementById('btn-mode-inscription').className = 'toggle-btn';
+document.getElementById('champ-nom-inscription').style.display = 'none';
+document.getElementById('btn-valider-connexion').innerText = traduire('btn_se_connecter');
+document.getElementById('titre-connexion').innerText = traduire('titre_connexion');
+} else {
+document.getElementById('btn-mode-connexion').className = 'toggle-btn';
+document.getElementById('btn-mode-inscription').className = 'toggle-btn actif';
+document.getElementById('champ-nom-inscription').style.display = 'block';
+document.getElementById('btn-valider-connexion').innerText = traduire('btn_creer_mon_compte');
+document.getElementById('titre-connexion').innerText = traduire('titre_inscription');
+}
+document.getElementById('erreur-connexion').innerText = '';
+}
+
+function previsualiserPhotoInscription(event) {
+var fichier = event.target.files[0];
+if (!fichier) return;
+var lecteur = new FileReader();
+lecteur.onload = function(e) {
+var resultat = e.target.result;
+var base64 = resultat.split(',')[1];
+photoInscriptionBase64 = { data: base64, mimeType: fichier.type };
+document.getElementById('apercu-photo-inscription').src = resultat;
+document.getElementById('apercu-photo-inscription').style.display = 'block';
+document.getElementById('icone-photo-inscription').style.display = 'none';
+};
+lecteur.readAsDataURL(fichier);
+}
+
+function validerConnexion() {
+var tel = document.getElementById('conn-tel').value.trim();
+var motDePasse = document.getElementById('conn-motdepasse').value;
+var erreurEl = document.getElementById('erreur-connexion');
+
+if (!tel || !motDePasse) {
+erreurEl.innerText = traduire('err_champs_manquants_connexion');
+return;
+}
+
+if (modeConnexionActuel === 'inscription') {
+var nom = document.getElementById('conn-nom').value.trim();
+if (!nom) { erreurEl.innerText = traduire('err_nom_manquant'); return; }
+erreurEl.innerText = '';
+google.script.run.withSuccessHandler(function(res) {
+if (res.success) {
+utilisateurConnecte = { tel: res.tel, nom: res.nom, photoUrl: res.photoUrl || '' };
+sauvegarderSession();
+photoInscriptionBase64 = null;
+allerProfil();
+} else {
+erreurEl.innerText = res.message;
+}
+}).withFailureHandler(function(err) {
+erreurEl.innerText = 'Erreur : ' + err.message;
+}).inscrireUtilisateurSite(tel, nom, motDePasse, photoInscriptionBase64, codeParrainDepuisURL);
+} else {
+erreurEl.innerText = '';
+google.script.run.withSuccessHandler(function(res) {
+if (res.success) {
+utilisateurConnecte = { tel: res.tel, nom: res.nom, photoUrl: res.photoUrl || '' };
+sauvegarderSession();
+allerProfil();
+} else {
+erreurEl.innerText = res.message;
+}
+}).withFailureHandler(function(err) {
+erreurEl.innerText = 'Erreur : ' + err.message;
+}).connecterUtilisateurSite(tel, motDePasse);
+}
+}
+
+function deconnecterUtilisateur() {
+effacerSession();
+allerProfil();
+}
+
+function afficherAvatarProfil(photoUrl, nom, idLettre, idPhoto) {
+var elLettre = document.getElementById(idLettre);
+var elPhoto = document.getElementById(idPhoto);
+if (photoUrl) {
+elPhoto.src = photoUrl;
+elPhoto.style.display = 'block';
+elLettre.style.display = 'none';
+} else {
+elPhoto.style.display = 'none';
+elLettre.style.display = 'flex';
+elLettre.innerText = nom.charAt(0).toUpperCase();
+}
+}
+
+function allerProfil() {
+changerVue('vue-profil');
+if (utilisateurConnecte) {
+document.getElementById('profil-non-connecte').style.display = 'none';
+document.getElementById('profil-connecte').style.display = 'block';
+document.getElementById('profil-nom-affiche').innerText = utilisateurConnecte.nom;
+document.getElementById('profil-tel-affiche').innerText = utilisateurConnecte.tel;
+afficherAvatarProfil(utilisateurConnecte.photoUrl, utilisateurConnecte.nom, 'profil-avatar-lettre', 'profil-avatar-photo');
+} else {
+document.getElementById('profil-non-connecte').style.display = 'block';
+document.getElementById('profil-connecte').style.display = 'none';
+}
+}
+
+function allerMesAnnonces() {
+if (!utilisateurConnecte) { changerVue('vue-connexion'); return; }
+changerVue('vue-mes-annonces');
+document.getElementById('liste-mes-annonces').innerHTML = '<div class="loader-full"><div class="spinner"></div>Chargement...</div>';
+google.script.run.withSuccessHandler(function(annonces) {
+afficherListeBiens(annonces, 'liste-mes-annonces');
+}).withFailureHandler(function() {
+document.getElementById('liste-mes-annonces').innerHTML = '<div class="vide-etat">Erreur de chargement.</div>';
+}).getAnnoncesParTelephone(utilisateurConnecte.tel);
+}
+
+function allerFavorisConnecte() {
+if (!utilisateurConnecte) { changerVue('vue-connexion'); return; }
+allerFavorisReel();
+}
+
+function allerFavorisReel() {
+changerVue('vue-favoris');
+if (!utilisateurConnecte) {
+document.getElementById('liste-favoris').innerHTML = '<div class="vide-etat">Connecte-toi pour voir tes favoris.<br><br><button class="btn-principal" style="width:auto; padding:10px 20px;" onclick="changerVue(\'vue-connexion\')">Se connecter</button></div>';
+return;
+}
+document.getElementById('liste-favoris').innerHTML = '<div class="loader-full"><div class="spinner"></div>Chargement...</div>';
+google.script.run.withSuccessHandler(function(annonces) {
+afficherListeBiens(annonces, 'liste-favoris');
+}).withFailureHandler(function() {
+document.getElementById('liste-favoris').innerHTML = '<div class="vide-etat">Erreur de chargement.</div>';
+}).getFavorisUtilisateur(utilisateurConnecte.tel);
+}
+
+function toggleFavori(id, btn) {
+if (utilisateurConnecte) {
+google.script.run.withSuccessHandler(function(res) {
+btn.className = res.estFavori ? 'btn-coeur rempli' : 'btn-coeur';
+}).toggleFavoriServeur(utilisateurConnecte.tel, id);
+} else {
+var idx = favoris.indexOf(String(id));
+if (idx === -1) { favoris.push(String(id)); btn.className = 'btn-coeur rempli'; }
+else { favoris.splice(idx, 1); btn.className = 'btn-coeur'; }
+}
+}
+
+function declencherChoixPhotoProfil() {
+document.getElementById('input-photo-parametres').click();
+}
+
+function changerPhotoProfilDepuisParametres(event) {
+if (!utilisateurConnecte) return;
+var fichier = event.target.files[0];
+if (!fichier) return;
+var lecteur = new FileReader();
+lecteur.onload = function(e) {
+var resultat = e.target.result;
+var base64 = resultat.split(',')[1];
+photoProfilEnAttente = { data: base64, mimeType: fichier.type };
+
+var elPhoto = document.getElementById('parametres-avatar-photo');
+var elLettre = document.getElementById('parametres-avatar-lettre');
+if (elPhoto && elLettre) {
+elPhoto.src = resultat;
+elPhoto.style.display = 'block';
+elLettre.style.display = 'none';
+}
+
+google.script.run.withSuccessHandler(function(res) {
+if (res.success) {
+utilisateurConnecte.photoUrl = res.photoUrl;
+sauvegarderSession();
+afficherAvatarProfil(utilisateurConnecte.photoUrl, utilisateurConnecte.nom, 'profil-avatar-lettre', 'profil-avatar-photo');
+} else {
+alert('Erreur lors de la mise a jour de la photo : ' + (res.message || ''));
+}
+}).withFailureHandler(function(err) {
+alert('Erreur : ' + err.message);
+}).modifierPhotoProfil(utilisateurConnecte.tel, photoProfilEnAttente);
+};
+lecteur.readAsDataURL(fichier);
+}
+
+var montantRechargeChoisi = 5000;
+var methodeRechargeChoisie = 'Wave';
+var captureSignalementBase64 = null;
+var annonceIdPourSignalement = null;
+</script>
+<script>
+function allerPortefeuille() {
+if (!utilisateurConnecte) { changerVue('vue-connexion'); return; }
+try { sessionStorage.setItem('pirbao_portefeuille_vu', '1'); } catch (e) {}
+var badge = document.getElementById('badge-portefeuille-nouveau');
+if (badge) badge.style.display = 'none';
+
+changerVue('vue-portefeuille');
+document.getElementById('portefeuille-solde-montant').innerText = '...';
+document.getElementById('portefeuille-historique').innerHTML = '';
+
+google.script.run.withSuccessHandler(function(res) {
+document.getElementById('portefeuille-solde-montant').innerText = Number(res.solde).toLocaleString() + ' FCFA';
+}).getPortefeuilleUtilisateur(utilisateurConnecte.tel);
+
+google.script.run.withSuccessHandler(function(mouvements) {
+afficherHistoriqueMouvements(mouvements);
+}).getHistoriqueMouvements(utilisateurConnecte.tel);
+}
+
+function afficherHistoriqueMouvements(mouvements) {
+var conteneur = document.getElementById('portefeuille-historique');
+if (!mouvements || mouvements.length === 0) {
+conteneur.innerHTML = '';
+return;
+}
+var html = '';
+mouvements.forEach(function(m) {
+var montant = Number(m.Montant);
+var positif = montant >= 0;
+var dateAffiche = new Date(m.Date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+html += '<div class="portefeuille-mvt-item">';
+html += '<div><div class="portefeuille-mvt-desc">' + (m.Description || m.Type) + '</div><div class="portefeuille-mvt-date">' + dateAffiche + '</div></div>';
+html += '<div class="portefeuille-mvt-montant ' + (positif ? 'portefeuille-mvt-positif' : 'portefeuille-mvt-negatif') + '">' + (positif ? '+' : '') + montant.toLocaleString() + ' FCFA</div>';
+html += '</div>';
+});
+conteneur.innerHTML = html;
+}
+
+function allerDemanderRetrait() {
+if (!utilisateurConnecte) { changerVue('vue-connexion'); return; }
+changerVue('vue-retrait');
+document.getElementById('retrait-montant').value = '';
+document.getElementById('retrait-numero').value = '';
+document.getElementById('erreur-retrait').innerText = '';
+document.getElementById('retrait-methode-valeur').value = 'MTN Money';
+document.querySelectorAll('#liste-methodes-retrait .recharge-methode-item').forEach(function(el) {
+el.className = 'recharge-methode-item';
+el.querySelector('.recharge-methode-radio').className = 'recharge-methode-radio';
+});
+document.getElementById('retrait-methode-mtn').className = 'recharge-methode-item actif';
+document.querySelector('#retrait-methode-mtn .recharge-methode-radio').className = 'recharge-methode-radio actif';
+google.script.run.withSuccessHandler(function(res) {
+document.getElementById('retrait-solde-montant').innerText = Number(res.solde).toLocaleString() + ' FCFA';
+}).getPortefeuilleUtilisateur(utilisateurConnecte.tel);
+}
+
+function choisirMethodeRetrait(methode, btn) {
+document.getElementById('retrait-methode-valeur').value = methode;
+document.querySelectorAll('#liste-methodes-retrait .recharge-methode-item').forEach(function(el) {
+el.className = 'recharge-methode-item';
+el.querySelector('.recharge-methode-radio').className = 'recharge-methode-radio';
+});
+btn.className = 'recharge-methode-item actif';
+btn.querySelector('.recharge-methode-radio').className = 'recharge-methode-radio actif';
+}
+
+function validerDemandeRetrait() {
+var montant = Number(document.getElementById('retrait-montant').value);
+var methode = document.getElementById('retrait-methode-valeur').value;
+var numero = document.getElementById('retrait-numero').value.trim();
+var erreurEl = document.getElementById('erreur-retrait');
+
+if (!montant || montant < 1000) { erreurEl.innerText = 'Montant minimum : 1000 FCFA.'; return; }
+if (!numero) { erreurEl.innerText = 'Merci de renseigner ton numero de telephone.'; return; }
+erreurEl.innerText = '';
+
+google.script.run.withSuccessHandler(function(res) {
+if (res.success) {
+alert('Demande de retrait envoyee. Elle sera traitee sous peu.');
+allerPortefeuille();
+} else {
+erreurEl.innerText = res.message;
+}
+}).withFailureHandler(function(err) {
+erreurEl.innerText = 'Erreur : ' + err.message;
+}).demanderRetraitPortefeuille(utilisateurConnecte.tel, montant, methode, numero);
+}
+
+function allerRechargerPortefeuille() {
+if (!utilisateurConnecte) { changerVue('vue-connexion'); return; }
+changerVue('vue-recharge');
+document.getElementById('recharge-autre-montant').value = '';
+document.getElementById('erreur-recharge').innerText = '';
+montantRechargeChoisi = 5000;
+methodeRechargeChoisie = 'Wave';
+document.querySelectorAll('.recharge-montant-btn').forEach(function(b) { b.className = 'recharge-montant-btn' + (Number(b.getAttribute('data-montant')) === 5000 ? ' actif' : ''); });
+
+google.script.run.withSuccessHandler(function(res) {
+document.getElementById('recharge-solde-montant').innerText = Number(res.solde).toLocaleString() + ' FCFA';
+}).getPortefeuilleUtilisateur(utilisateurConnecte.tel);
+}
+
+function choisirMontantRecharge(montant, btn) {
+montantRechargeChoisi = montant;
+document.getElementById('recharge-autre-montant').value = '';
+document.querySelectorAll('.recharge-montant-btn').forEach(function(b) { b.className = 'recharge-montant-btn'; });
+btn.className = 'recharge-montant-btn actif';
+}
+
+function validerDemandeRecharge() {
+var autreMontant = document.getElementById('recharge-autre-montant').value;
+var montant = autreMontant ? Number(autreMontant) : montantRechargeChoisi;
+var erreurEl = document.getElementById('erreur-recharge');
+
+if (!montant || montant < 500) { erreurEl.innerText = 'Montant invalide.'; return; }
+erreurEl.innerText = '';
+
+google.script.run.withSuccessHandler(function(res) {
+if (res.success) {
+alert('Demande de recharge envoyee (' + montant.toLocaleString() + ' FCFA). Effectue le paiement Wave au 0554214865, elle sera validee sous peu.');
+allerPortefeuille();
+} else {
+erreurEl.innerText = res.message || 'Erreur lors de la demande.';
+}
+}).withFailureHandler(function(err) {
+erreurEl.innerText = 'Erreur : ' + err.message;
+}).demanderRechargePortefeuille(utilisateurConnecte.tel, montant, null);
+}
+
+function allerSignalerProbleme(idAnnonce) {
+if (!utilisateurConnecte) { changerVue('vue-connexion'); return; }
+try { sessionStorage.setItem('pirbao_signaler_vu', '1'); } catch (e) {}
+var badge = document.getElementById('badge-signaler-nouveau');
+if (badge) badge.style.display = 'none';
+
+changerVue('vue-signaler');
+annonceIdPourSignalement = idAnnonce || annonceEnCoursId || '';
+document.getElementById('signaler-annonce-id').value = annonceIdPourSignalement;
+document.getElementById('signaler-transaction').value = '';
+document.getElementById('signaler-description').value = '';
+document.getElementById('erreur-signaler').innerText = '';
+captureSignalementBase64 = null;
+document.getElementById('apercu-capture-signalement').style.display = 'none';
+document.getElementById('signaler-upload-placeholder').style.display = 'block';
+}
+
+function previsualiserCaptureSignalement(event) {
+var fichier = event.target.files[0];
+if (!fichier) return;
+var lecteur = new FileReader();
+lecteur.onload = function(e) {
+var resultat = e.target.result;
+var base64 = resultat.split(',')[1];
+captureSignalementBase64 = { data: base64, mimeType: fichier.type };
+document.getElementById('apercu-capture-signalement').src = resultat;
+document.getElementById('apercu-capture-signalement').style.display = 'block';
+document.getElementById('signaler-upload-placeholder').style.display = 'none';
+};
+lecteur.readAsDataURL(fichier);
+}
+
+function validerSignalement() {
+var type = document.getElementById('signaler-type').value;
+var transaction = document.getElementById('signaler-transaction').value.trim();
+var description = document.getElementById('signaler-description').value.trim();
+var erreurEl = document.getElementById('erreur-signaler');
+
+if (!annonceIdPourSignalement) { erreurEl.innerText = 'Aucune annonce selectionnee.'; return; }
+erreurEl.innerText = '';
+
+google.script.run.withSuccessHandler(function(res) {
+if (res.success) {
+alert('Signalement envoye. Nous allons verifier ton paiement.');
+allerProfil();
+} else {
+erreurEl.innerText = 'Erreur lors de l\'envoi.';
+}
+}).withFailureHandler(function(err) {
+erreurEl.innerText = 'Erreur : ' + err.message;
+}).signalerProblemePaiement(utilisateurConnecte.tel, annonceIdPourSignalement, type, transaction, captureSignalementBase64, description);
+}
+
+function allerNotifications() {
+if (!utilisateurConnecte) { changerVue('vue-connexion'); return; }
+changerVue('vue-notifications');
+document.getElementById('liste-notifications').innerHTML = '<div class="loader-full"><div class="spinner"></div>Chargement...</div>';
+google.script.run.withSuccessHandler(function(notifs) {
+afficherListeNotifications(notifs);
+}).withFailureHandler(function() {
+document.getElementById('liste-notifications').innerHTML = '<div class="vide-etat">Erreur de chargement.</div>';
+}).getMesNotifications(utilisateurConnecte.tel);
+}
+
+function afficherListeNotifications(notifs) {
+var conteneur = document.getElementById('liste-notifications');
+if (!notifs || notifs.length === 0) {
+conteneur.innerHTML = '<div class="vide-etat">Aucune notification.</div>';
+return;
+}
+var html = '';
+notifs.forEach(function(n) {
+var heure = new Date(n.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+var estSucces = n.type === 'paiement_verifie';
+html += '<div class="notif-item">';
+html += '<div class="notif-icone ' + (estSucces ? 'notif-icone-succes' : 'notif-icone-info') + '">' + (estSucces ? 'OK' : 'i') + '</div>';
+html += '<div class="notif-contenu">';
+html += '<div class="notif-titre-row"><span class="notif-titre">' + n.titre + '</span><span class="notif-heure">' + heure + '</span></div>';
+html += '<div class="notif-message">' + n.message + '</div>';
+if (estSucces && !n.expire) {
+html += '<div class="notif-bloc-orange">';
+html += '<div class="notif-bloc-orange-numero">' + (n.vendeurTel || '') + '</div>';
+html += '<button class="notif-bloc-orange-btn" onclick="ouvrirDetail(\'' + n.annonceId + '\')">Voir l\'annonce</button>';
+html += '</div>';
+}
+html += '</div></div>';
+});
+conteneur.innerHTML = html;
+}
+
+
+capturerCodeParrainageDepuisURL();
+chargerSessionDepuisStockage();
+</script>

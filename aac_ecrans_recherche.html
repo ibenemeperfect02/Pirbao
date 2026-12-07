@@ -1,0 +1,159 @@
+
+<div class="vue actif" id="vue-accueil">
+<div class="header-accueil">
+<img src="https://lh3.googleusercontent.com/d/1FxBHVMZ8aYTrwYF4fkgWz4fdT1dFI1YH" alt="PIRBAO" onclick="allerAccueil()" style="cursor:pointer;">
+<button class="icon-btn" onclick="allerNotifications()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 2a1 1 0 0 1 1 1v1.05A7 7 0 0 1 19 11v4l1.6 2.13a1 1 0 0 1-.8 1.6H4.2a1 1 0 0 1-.8-1.6L5 15v-4a7 7 0 0 1 6-6.95V3a1 1 0 0 1 1-1z"/><path d="M9.5 21a2.5 2.5 0 0 0 5 0"/></svg>
+</button>
+</div>
+
+<div class="hero">
+<h1 data-i18n="hero_titre" data-i18n-html>Trouvez votre<br>prochain bien</h1>
+<button class="btn-rechercher-hero" onclick="allerRecherche()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<span data-i18n="btn_rechercher">Rechercher</span>
+</button>
+</div>
+
+<div class="grille-categories">
+<button class="cat-card" style="animation-delay:0s" onclick="rechercheRapide('Vendre','')">
+<img src="https://lh3.googleusercontent.com/d/1BMwvysDQDqHvhjXSoe5Qvktv8DxxTNZH" alt="Acheter" class="cat-card-img">
+<span data-i18n="cat_acheter">Acheter</span>
+</button>
+<button class="cat-card" style="animation-delay:0.05s" onclick="rechercheRapide('Louer','')">
+<img src="https://lh3.googleusercontent.com/d/1NCDbvNDfnmRm1G2MnSE1AJmy-smFDm6x" alt="Louer" class="cat-card-img">
+<span data-i18n="cat_louer">Louer</span>
+</button>
+<button class="cat-card" style="animation-delay:0.1s" onclick="rechercheRapide('','Terrain')">
+<img src="https://lh3.googleusercontent.com/d/1PYGNdbGOIxiS4YUp96nj7fA3Kwm3vp8A" alt="Terrain" class="cat-card-img">
+<span data-i18n="cat_terrain">Terrain</span>
+</button>
+<button class="cat-card" style="animation-delay:0.15s" onclick="rechercheRapide('','Magasin')">
+<img src="https://lh3.googleusercontent.com/d/1GIoQZ9u3BXiyIm0kEso8LUo8jFSt-lZr" alt="Magasin" class="cat-card-img">
+<span data-i18n="cat_magasin">Magasin</span>
+</button>
+</div>
+
+<div class="section-titre" data-i18n="section_annonces_recentes">Annonces récentes</div>
+<div class="liste-resultats" id="liste-accueil">
+<div class="loader-full"><div class="spinner"></div><span data-i18n="chargement">Chargement...</span></div>
+</div>
+</div>
+
+
+<div class="vue" id="vue-recherche">
+<div class="header-simple">
+<button class="back-btn" onclick="allerAccueil()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="titre" data-i18n="titre_rechercher">Rechercher</div>
+</div>
+
+<div class="recherche-body">
+<div class="search-input-real">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<input type="text" id="r-recherche-libre" placeholder="Que cherchez-vous ?" data-i18n-placeholder="placeholder_recherche_libre">
+</div>
+
+<div class="filtre-ligne" onclick="toggleFiltrePanneau('panneau-type')">
+<div class="filtre-icone-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+<div class="filtre-textes">
+<div class="filtre-label" data-i18n="label_type_bien">Type de bien</div>
+<div class="filtre-valeur" id="r-type-affiche" data-i18n="filtre_tous_types">Tous types</div>
+</div>
+<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+</div>
+<div class="filtre-panneau" id="panneau-type">
+<div class="chip-groupe">
+<button class="chip" data-val="" onclick="choisirType('', this)" data-i18n="filtre_tous">Tous</button>
+<button class="chip" data-val="Studio" onclick="choisirType('Studio', this)" data-i18n="type_studio">Studio</button>
+<button class="chip" data-val="Appartement" onclick="choisirType('Appartement', this)" data-i18n="type_appartement">Appartement</button>
+<button class="chip" data-val="Villa" onclick="choisirType('Villa', this)" data-i18n="type_villa">Villa</button>
+<button class="chip" data-val="Terrain" onclick="choisirType('Terrain', this)" data-i18n="type_terrain">Terrain</button>
+<button class="chip" data-val="Chambre" onclick="choisirType('Chambre', this)" data-i18n="type_chambre">Chambre</button>
+<button class="chip" data-val="Bureau" onclick="choisirType('Bureau', this)" data-i18n="type_bureau">Bureau</button>
+<button class="chip" data-val="Magasin" onclick="choisirType('Magasin', this)" data-i18n="type_magasin">Magasin</button>
+</div>
+</div>
+
+<div class="filtre-ligne" onclick="toggleFiltrePanneau('panneau-localisation')">
+<div class="filtre-icone-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+<div class="filtre-textes">
+<div class="filtre-label" data-i18n="label_localisation">Localisation</div>
+<div class="filtre-valeur" id="r-ville-affiche" data-i18n="filtre_toutes_villes">Toutes villes</div>
+</div>
+<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+</div>
+<div class="filtre-panneau" id="panneau-localisation">
+<input type="text" id="r-ville" placeholder="Ex: Cocody, Abidjan" oninput="majVilleAffiche()" data-i18n-placeholder="placeholder_ville_exemple">
+</div>
+
+<div class="filtre-ligne" onclick="toggleFiltrePanneau('panneau-budget')">
+<div class="filtre-icone-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+<div class="filtre-textes">
+<div class="filtre-label" data-i18n="label_budget">Budget</div>
+<div class="filtre-valeur" id="r-budget-affiche" data-i18n="filtre_min_max">Min - Max</div>
+</div>
+<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+</div>
+<div class="filtre-panneau" id="panneau-budget">
+<div class="row2">
+<input type="number" id="r-prixmin" placeholder="Min (FCFA)" oninput="majBudgetAffiche()" data-i18n-placeholder="placeholder_prix_min">
+<input type="number" id="r-prixmax" placeholder="Max (FCFA)" oninput="majBudgetAffiche()" data-i18n-placeholder="placeholder_prix_max">
+</div>
+</div>
+
+<div class="filtre-ligne" onclick="toggleFiltrePanneau('panneau-surface')">
+<div class="filtre-icone-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+<div class="filtre-textes">
+<div class="filtre-label" data-i18n="label_surface_filtre">Surface</div>
+<div class="filtre-valeur" id="r-surface-affiche" data-i18n="filtre_min_max_surface">Min - Max (m²)</div>
+</div>
+<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+</div>
+<div class="filtre-panneau" id="panneau-surface">
+<div class="row2">
+<input type="number" id="r-surfacemin" placeholder="Min (m²)" oninput="majSurfaceAffiche()" data-i18n-placeholder="placeholder_surface_min">
+<input type="number" id="r-surfacemax" placeholder="Max (m²)" oninput="majSurfaceAffiche()" data-i18n-placeholder="placeholder_surface_max">
+</div>
+</div>
+
+<button class="btn-voir-resultats" onclick="lancerRechercheEtAfficherResultats()" data-i18n="btn_voir_resultats">Voir les résultats</button>
+</div>
+</div>
+
+
+<div class="vue" id="vue-resultats">
+<div class="resultats-header">
+<button class="back-btn" onclick="allerRecherche()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="resultats-count" id="resultats-count" data-i18n="titre_resultats">Résultats</div>
+<button class="icon-btn" onclick="allerRecherche()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+</button>
+</div>
+<div class="liste-resultats" id="liste-resultats">
+<div class="loader-full"><div class="spinner"></div><span data-i18n="recherche_en_cours">Recherche en cours...</span></div>
+</div>
+</div>
+
+
+<div class="vue" id="vue-detail">
+<div class="detail-header">
+<button class="icon-btn" onclick="retourDepuisDetail()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</button>
+<div class="detail-icon-group">
+<button class="icon-btn" onclick="partagerAnnonce()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+</button>
+<button class="icon-btn" id="btn-coeur-detail" onclick="toggleFavoriDetail()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+</button>
+</div>
+</div>
+<div id="detail-contenu">
+<div class="loader-full"><div class="spinner"></div><span data-i18n="chargement">Chargement...</span></div>
+</div>
+</div>
